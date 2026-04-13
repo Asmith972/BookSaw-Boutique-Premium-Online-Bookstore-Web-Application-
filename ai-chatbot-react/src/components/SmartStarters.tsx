@@ -13,12 +13,12 @@ const starters = [
 
 const SmartStarters: React.FC<SmartStartersProps> = ({ onSelect }) => {
   return (
-    <div className="flex flex-wrap gap-2 mb-3">
+    <div className="grid grid-cols-2 gap-2 w-full max-w-[90%] mx-auto">
       {starters.map((starter, index) => (
         <button
           key={index}
           onClick={() => onSelect(starter.text)}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-primary-blue hover:text-primary-blue rounded-full text-xs font-medium text-slate-600 transition-all active:scale-95 shadow-sm"
+          className="flex items-center justify-center gap-1.5 px-2 py-2 bg-white border border-slate-100/80 hover:border-primary-blue hover:text-primary-blue rounded-xl text-[10px] font-boutique text-slate-500 transition-all active:scale-95 shadow-sm whitespace-nowrap overflow-hidden text-ellipsis"
         >
           {starter.icon}
           {starter.text}

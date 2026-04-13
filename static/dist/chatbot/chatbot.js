@@ -26713,24 +26713,24 @@ const MessageBubble = ({ message }) => {
     "div",
     {
       className: cn(
-        "flex w-full mb-4 animate-in fade-in slide-in-from-bottom-2 duration-300",
+        "flex w-[90%] mx-auto mb-6 animate-in fade-in slide-in-from-bottom-2 duration-400",
         isUser ? "justify-end" : "justify-start"
       ),
       children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "div",
         {
           className: cn(
-            "max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed shadow-sm",
-            isUser ? "bg-primary-blue text-white rounded-br-none" : "bg-white text-slate-800 rounded-bl-none border border-slate-100"
+            "max-w-full px-5 py-4 rounded-2xl text-sm leading-relaxed shadow-sm box-border overflow-hidden",
+            isUser ? "bg-primary-blue text-white rounded-br-none" : "bg-white text-slate-700 rounded-bl-none border border-slate-100/50 chat-center-text"
           ),
           children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "prose prose-sm max-w-none", children: renderContent(message.content) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "prose prose-sm max-w-none prose-slate", children: renderContent(message.content) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "div",
               {
                 className: cn(
-                  "text-[10px] mt-2 opacity-60 font-medium",
-                  isUser ? "text-right text-blue-100" : "text-left text-slate-400"
+                  "text-[9px] mt-2 opacity-50 font-boutique uppercase tracking-tighter",
+                  isUser ? "text-right text-blue-50" : "text-left text-slate-400"
                 ),
                 children: new Date(message.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
               }
@@ -26809,44 +26809,44 @@ const ChatInput = ({ onSend, disabled }) => {
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
     }
   }, [text2]);
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white p-4 pt-2 border-t border-slate-100 rounded-b-[15px]", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex items-end gap-2 bg-slate-50 border border-slate-200 focus-within:border-primary-blue focus-within:ring-2 focus-within:ring-blue-500/10 rounded-xl px-3 py-2 transition-all", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-transparent px-2 pb-6", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex items-center gap-2 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-2xl px-4 py-3 transition-all shadow-input focus-within:shadow-md focus-within:bg-white w-[90%] mx-auto", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "textarea",
+      {
+        ref: textareaRef,
+        value: text2,
+        onChange: (e) => setText(e.target.value),
+        onKeyDown: handleKeyDown,
+        placeholder: isListening ? "Listening..." : "How can I help today?",
+        rows: 1,
+        disabled,
+        className: "flex-grow bg-transparent border-none focus:ring-0 text-sm py-1 resize-none max-h-32 text-slate-700 placeholder:text-slate-300 disabled:opacity-50 font-boutique"
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "textarea",
+        "button",
         {
-          ref: textareaRef,
-          value: text2,
-          onChange: (e) => setText(e.target.value),
-          onKeyDown: handleKeyDown,
-          placeholder: isListening ? "Listening..." : "Type your message...",
-          rows: 1,
-          disabled,
-          className: "flex-grow bg-transparent border-none focus:ring-0 text-sm py-1.5 resize-none max-h-32 text-slate-800 placeholder:text-slate-400 disabled:opacity-50"
+          type: "button",
+          onClick: isListening ? stopListening : startListening,
+          className: cn(
+            "p-1 rounded-full transition-all",
+            isListening ? "text-red-500 animate-pulse" : "text-slate-300 hover:text-slate-400"
+          ),
+          children: isListening ? /* @__PURE__ */ jsxRuntimeExports.jsx(MicOff, { size: 18 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Mic, { size: 18 })
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1 mb-0.5", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            type: "button",
-            onClick: isListening ? stopListening : startListening,
-            className: `p-1.5 rounded-md transition-all ${isListening ? "text-red-500 bg-red-50 animate-pulse" : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"}`,
-            children: isListening ? /* @__PURE__ */ jsxRuntimeExports.jsx(MicOff, { size: 18 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Mic, { size: 18 })
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            onClick: handleSend,
-            disabled: !text2.trim() || disabled,
-            className: "p-1.5 bg-primary-blue text-white rounded-lg hover:bg-blue-600 disabled:bg-slate-300 disabled:cursor-not-allowed transition-all shadow-sm active:scale-95",
-            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { size: 18 })
-          }
-        )
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-center text-slate-400 mt-2 font-medium uppercase tracking-wider", children: "Speak or type to experience London's Finest Boutique" })
-  ] });
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          onClick: handleSend,
+          disabled: !text2.trim() || disabled,
+          className: "text-primary-blue disabled:text-slate-200 transition-all active:scale-90",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { size: 20, strokeWidth: 2.5 })
+        }
+      )
+    ] })
+  ] }) });
 };
 const starters = [
   { text: "How does this work?", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleQuestionMark, { size: 14 }) },
@@ -26854,11 +26854,11 @@ const starters = [
   { text: "Tell me about Rakta-Setu", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 14 }) }
 ];
 const SmartStarters = ({ onSelect }) => {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2 mb-3", children: starters.map((starter, index2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-2 w-full max-w-[90%] mx-auto", children: starters.map((starter, index2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "button",
     {
       onClick: () => onSelect(starter.text),
-      className: "flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-primary-blue hover:text-primary-blue rounded-full text-xs font-medium text-slate-600 transition-all active:scale-95 shadow-sm",
+      className: "flex items-center justify-center gap-1.5 px-2 py-2 bg-white border border-slate-100/80 hover:border-primary-blue hover:text-primary-blue rounded-xl text-[10px] font-boutique text-slate-500 transition-all active:scale-95 shadow-sm whitespace-nowrap overflow-hidden text-ellipsis",
       children: [
         starter.icon,
         starter.text
@@ -28137,7 +28137,7 @@ const model = genAI.getGenerativeModel({
   ]
 });
 const streamChat = async (prompt, history, onChunk, onFinish, onError) => {
-  var _a;
+  var _a, _b;
   try {
     const chat = model.startChat({
       history,
@@ -28155,10 +28155,14 @@ const streamChat = async (prompt, history, onChunk, onFinish, onError) => {
     onFinish(fullText);
   } catch (error) {
     console.error("Gemini AI Error:", error);
+    let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
     if (((_a = error.message) == null ? void 0 : _a.includes("429")) || error.status === 429) {
-      throw new Error("System is busy (Rate Limit)");
+      userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
+    } else if (((_b = error.message) == null ? void 0 : _b.includes("500")) || error.status === 500) {
+      userFriendlyError = "My systems are currently undergoing maintenance. Please try again shortly.";
     }
-    onError(error);
+    onError(userFriendlyError);
+    throw new Error(userFriendlyError);
   }
 };
 function App() {
@@ -28228,19 +28232,27 @@ function App() {
           });
         },
         () => setIsTyping(false),
-        (err) => {
-          console.error("Chat Error:", err);
+        (errText) => {
           setIsTyping(false);
-          toast.error("Temporary connection issue", {
-            description: "System is busy, please try again in a moment."
-          });
+          const errorMsg = {
+            id: v4(),
+            role: "model",
+            content: errText,
+            timestamp: Date.now()
+          };
+          setMessages((prev) => [...prev, errorMsg]);
+          toast.error("Boutique Concierge is busy");
         }
       );
     } catch (err) {
       setIsTyping(false);
-      toast.error("Temporary connection issue", {
-        description: err.message || "Please check your network."
-      });
+      const errorMsg = {
+        id: v4(),
+        role: "model",
+        content: err.message || "I am experiencing high traffic right now. Please try again in a few seconds.",
+        timestamp: Date.now()
+      };
+      setMessages((prev) => [...prev, errorMsg]);
     }
   };
   if (!isOpen) {
@@ -28258,8 +28270,8 @@ function App() {
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Toaster, { position: "top-center", richColors: true }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed bottom-5 right-5 w-[400px] h-[650px] max-h-[90vh] bg-white rounded-[15px] shadow-card flex flex-col z-[10000] overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-5", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-none", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-0 sm:w-[450px] sm:h-screen bg-boutique-bg flex flex-col z-[10000] shadow-2xl transition-all duration-300 overflow-hidden", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-none shadow-sm z-10", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
         ChatHeader,
         {
           onClose: () => setIsOpen(false),
@@ -28270,24 +28282,28 @@ function App() {
         "div",
         {
           ref: scrollRef,
-          className: "flex-1 overflow-y-auto p-4 bg-slate-50/50 scroll-smooth flex flex-col",
+          className: "flex-1 overflow-y-auto p-0 bg-transparent scroll-smooth flex flex-col",
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1" }),
             " ",
-            messages.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center justify-center p-8 text-center space-y-4 animate-in fade-in duration-700", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary-blue text-3xl", children: "🏛️" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "font-bold text-slate-800 text-lg leading-tight", children: "Welcome to the London Boutique" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-500 text-sm mt-2", children: "I am your concierge. Ask me about our collection or blood donation events." })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "max-w-2xl mx-auto w-full px-4 py-8", children: [
+              messages.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center justify-center p-8 text-center space-y-6 animate-in fade-in zoom-in duration-1000", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-20 h-20 bg-primary-light rounded-full flex items-center justify-center text-primary-blue text-4xl shadow-sm", children: "🏛️" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "font-playfair font-bold text-slate-800 text-2xl leading-tight", children: "London Boutique" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-500 text-sm max-w-xs mx-auto font-boutique", children: "Established excellence in curation. How may I assist your literary journey today?" })
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+                messages.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsx(MessageBubble, { message: m }, m.id)),
+                isTyping && /* @__PURE__ */ jsxRuntimeExports.jsx(TypingIndicator, {})
               ] })
-            ] }),
-            messages.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsx(MessageBubble, { message: m }, m.id)),
-            isTyping && /* @__PURE__ */ jsxRuntimeExports.jsx(TypingIndicator, {})
+            ] })
           ]
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-none", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-4 py-2 bg-white/80 backdrop-blur-sm", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SmartStarters, { onSelect: handleSendMessage }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-none bg-white/90 backdrop-blur-md border-t border-slate-100/50 p-4 pt-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mb-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SmartStarters, { onSelect: handleSendMessage }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(ChatInput, { onSend: handleSendMessage, disabled: isTyping })
       ] })
     ] })

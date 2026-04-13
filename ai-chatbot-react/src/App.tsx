@@ -92,19 +92,27 @@ function App() {
           });
         },
         () => setIsTyping(false),
-        (err) => {
-          console.error("Chat Error:", err);
+        (errText) => {
           setIsTyping(false);
-          toast.error("Temporary connection issue", {
-            description: "System is busy, please try again in a moment."
-          });
+          const errorMsg: Message = {
+            id: uuidv4(),
+            role: 'model',
+            content: errText,
+            timestamp: Date.now()
+          };
+          setMessages(prev => [...prev, errorMsg]);
+          toast.error("Boutique Concierge is busy");
         }
       );
     } catch (err: any) {
       setIsTyping(false);
-      toast.error("Temporary connection issue", {
-        description: err.message || "Please check your network."
-      });
+      const errorMsg: Message = {
+        id: uuidv4(),
+        role: 'model',
+        content: err.message || "I am experiencing high traffic right now. Please try again in a few seconds.",
+        timestamp: Date.now()
+      };
+      setMessages(prev => [...prev, errorMsg]);
     }
   };
 
@@ -125,10 +133,10 @@ function App() {
   return (
     <>
       <Toaster position="top-center" richColors />
-      <div className="fixed bottom-5 right-5 w-[400px] h-[650px] max-h-[90vh] bg-white rounded-[15px] shadow-card flex flex-col z-[10000] overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
+      <div className="fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-0 sm:w-[450px] sm:h-screen bg-boutique-bg flex flex-col z-[10000] shadow-2xl transition-all duration-300 overflow-hidden">
         
         {/* Fixed Header */}
-        <div className="flex-none">
+        <div className="flex-none shadow-sm z-10">
           <ChatHeader 
             onClose={() => setIsOpen(false)} 
             onMinimize={() => setIsOpen(false)} 
@@ -138,32 +146,35 @@ function App() {
         {/* Scrollable Message Area (flex: 1) */}
         <div 
           ref={scrollRef}
-          className="flex-1 overflow-y-auto p-4 bg-slate-50/50 scroll-smooth flex flex-col"
+          className="flex-1 overflow-y-auto p-0 bg-transparent scroll-smooth flex flex-col"
         >
-          <div className="flex-1" /> {/* Spacer to push messages down if few */}
+          <div className="flex-1" /> {/* Push messages to bottom */}
           
-          {messages.length === 0 && (
-            <div className="flex flex-col items-center justify-center p-8 text-center space-y-4 animate-in fade-in duration-700">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary-blue text-3xl">
-                🏛️
+          <div className="max-w-2xl mx-auto w-full px-4 py-8">
+            {messages.length === 0 && (
+              <div className="flex flex-col items-center justify-center p-8 text-center space-y-6 animate-in fade-in zoom-in duration-1000">
+                <div className="w-20 h-20 bg-primary-light rounded-full flex items-center justify-center text-primary-blue text-4xl shadow-sm">
+                  🏛️
+                </div>
+                <div className="space-y-2">
+                  <h4 className="font-playfair font-bold text-slate-800 text-2xl leading-tight">London Boutique</h4>
+                  <p className="text-slate-500 text-sm max-w-xs mx-auto font-boutique">Established excellence in curation. How may I assist your literary journey today?</p>
+                </div>
               </div>
-              <div>
-                <h4 className="font-bold text-slate-800 text-lg leading-tight">Welcome to the London Boutique</h4>
-                <p className="text-slate-500 text-sm mt-2">I am your concierge. Ask me about our collection or blood donation events.</p>
-              </div>
-            </div>
-          )}
+            )}
 
-          {messages.map((m) => (
-            <MessageBubble key={m.id} message={m} />
-          ))}
-          
-          {isTyping && <TypingIndicator />}
+            <div className="space-y-2">
+              {messages.map((m) => (
+                <MessageBubble key={m.id} message={m} />
+              ))}
+              {isTyping && <TypingIndicator />}
+            </div>
+          </div>
         </div>
 
         {/* Fixed Footer Stack */}
-        <div className="flex-none">
-          <div className="px-4 py-2 bg-white/80 backdrop-blur-sm">
+        <div className="flex-none bg-white/90 backdrop-blur-md border-t border-slate-100/50 p-4 pt-2">
+          <div className="mb-4">
             <SmartStarters onSelect={handleSendMessage} />
           </div>
           <ChatInput onSend={handleSendMessage} disabled={isTyping} />

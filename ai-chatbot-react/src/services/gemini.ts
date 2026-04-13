@@ -61,11 +61,16 @@ export const streamChat = async (
   } catch (error: any) {
     console.error("Gemini AI Error:", error);
     
-    // Specifically handle 429 Rate Limit
-    if (error.message?.includes("429") || error.status === 429) {
-      throw new Error("System is busy (Rate Limit)");
-    }
+    // Normalize error for UI
+    let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
     
-    onError(error);
+    if (error.message?.includes("429") || error.status === 429) {
+      userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
+    } else if (error.message?.includes("500") || error.status === 500) {
+      userFriendlyError = "My systems are currently undergoing maintenance. Please try again shortly.";
+    }
+
+    onError(userFriendlyError);
+    throw new Error(userFriendlyError);
   }
 };

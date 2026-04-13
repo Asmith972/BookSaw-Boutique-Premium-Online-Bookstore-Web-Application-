@@ -1,13 +1,8 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Message } from '../types/chat';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import { ExternalLink } from 'lucide-react';
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from '../lib/utils';
 
 interface MessageBubbleProps {
   message: Message;
@@ -67,25 +62,25 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
   return (
     <div
       className={cn(
-        "flex w-full mb-4 animate-in fade-in slide-in-from-bottom-2 duration-300",
+        "flex w-[90%] mx-auto mb-6 animate-in fade-in slide-in-from-bottom-2 duration-400",
         isUser ? "justify-end" : "justify-start"
       )}
     >
       <div
         className={cn(
-          "max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed shadow-sm",
+          "max-w-full px-5 py-4 rounded-2xl text-sm leading-relaxed shadow-sm box-border overflow-hidden",
           isUser
             ? "bg-primary-blue text-white rounded-br-none"
-            : "bg-white text-slate-800 rounded-bl-none border border-slate-100"
+            : "bg-white text-slate-700 rounded-bl-none border border-slate-100/50 chat-center-text"
         )}
       >
-        <div className="prose prose-sm max-w-none">
+        <div className="prose prose-sm max-w-none prose-slate">
           {renderContent(message.content)}
         </div>
         <div 
           className={cn(
-            "text-[10px] mt-2 opacity-60 font-medium",
-            isUser ? "text-right text-blue-100" : "text-left text-slate-400"
+            "text-[9px] mt-2 opacity-50 font-boutique uppercase tracking-tighter",
+            isUser ? "text-right text-blue-50" : "text-left text-slate-400"
           )}
         >
           {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
