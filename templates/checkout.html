@@ -1,0 +1,954 @@
+<!-- Booksaw Boutique Template: checkout.html Provide structural layout and dynamic variables via Jinja. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Razorpay Checkout - BookSaw</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='icomoon/icomoon.css') }}">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --boutique-gold: #D4AF37;
+            --boutique-gold-luminous: #FFD700;
+            --boutique-dark: #1A1A1A;
+            --boutique-light: #F9F7F2;
+        }
+
+        body {
+            background-color: #0b0b0b;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+                linear-gradient(to bottom, #0d0d0d, #050505);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .checkout-modal {
+            background: #141414;
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 30px;
+            box-shadow: 0 50px 120px rgba(0,0,0,0.9);
+            display: flex;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            position: relative;
+            min-height: 650px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* --- Floating Labels Strategy --- */
+        .premium-input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .premium-input-group input {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 12px !important;
+            padding: 22px 16px 10px 16px !important;
+            font-size: 0.95rem !important;
+            color: #fff !important;
+            width: 100%;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-input-group label {
+            position: absolute;
+            left: 16px;
+            top: 16px;
+            font-size: 0.85rem;
+            color: #666;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .premium-input-group input:focus,
+        .premium-input-group input:not(:placeholder-shown) {
+            border-color: rgba(212, 175, 55, 0.4) !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+            padding-top: 26px !important;
+            padding-bottom: 6px !important;
+        }
+
+        .premium-input-group input:focus + label,
+        .premium-input-group input:not(:placeholder-shown) + label {
+            top: 6px;
+            font-size: 0.65rem;
+            color: var(--boutique-gold);
+            letter-spacing: 2px;
+        }
+
+        /* --- Liquid Tabs UI --- */
+        .nav-indicator-liquid {
+            position: absolute;
+            height: 100%;
+            background: var(--boutique-gold);
+            border-radius: 10px;
+            z-index: 0;
+            pointer-events: none;
+            filter: url('#goo');
+        }
+
+        .payment-methods {
+            position: relative;
+            z-index: 1;
+            filter: url('#goo');
+        }
+
+        .payment-methods button {
+            position: relative;
+            z-index: 2;
+            color: #fff;
+            mix-blend-mode: normal;
+        }
+
+        .payment-methods button.active {
+            color: #000;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+
+        /* Order Gallery Refinement */
+        .gallery-item {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(60px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .left-panel {
+            background: #111;
+            padding: 45px 35px;
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .logo-header h5 {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            color: var(--boutique-gold);
+            text-transform: uppercase;
+            font-size: 1.2rem;
+        }
+
+        .total-amount-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .total-amount-value {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--boutique-gold);
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            letter-spacing: -1px;
+        }
+
+        /* Order Gallery */
+        .order-gallery {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin: 20px -10px 0 -10px;
+            padding: 0 10px;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        .order-gallery::-webkit-scrollbar { width: 3px; }
+        .order-gallery::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.3); border-radius: 10px; }
+
+        .gallery-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:hover { transform: translateX(5px); }
+
+        .gallery-item img {
+            width: 45px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .gallery-item-info { flex: 1; min-width: 0; }
+        .gallery-item-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #ddd;
+        }
+        .gallery-item-price {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            color: var(--boutique-gold);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .right-panel {
+            padding: 45px 45px;
+            width: 60%;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(212, 175, 55, 0.3), transparent);
+        }
+
+        .payment-methods {
+            display: flex;
+            background: rgba(255,255,255,0.03);
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .payment-methods button {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 12px 10px;
+            color: #888;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .payment-methods button.active {
+            background: var(--boutique-gold);
+            color: #000;
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .form-control {
+            background: rgba(255,255,255,0.03) !important;
+            border: 1px solid rgba(255,255,255,0.08) !important;
+            border-radius: 10px !important;
+            padding: 15px !important;
+            font-size: 0.9rem !important;
+            color: #fff !important;
+            margin-bottom: 20px !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .form-control::placeholder { color: #555; }
+
+        .form-control:focus {
+            border-color: var(--boutique-gold) !important;
+            background: rgba(255,255,255,0.05) !important;
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1) !important;
+        }
+
+        .btn-pay {
+            background: var(--boutique-gold);
+            color: #000;
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            margin-top: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .btn-pay:hover {
+            background: var(--boutique-gold-luminous);
+            transform: translateY(-2px);
+            box-shadow: 0 25px 50px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-pay:disabled {
+            background: #444;
+            color: #777;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Card 브랜드 icons */
+        .card-brand-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        /* Success & Loader Overlays */
+        #loader-overlay, #success-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        #loader-overlay.active, #success-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #success-overlay { background: radial-gradient(circle, #1a1a1a 0%, #0d0d0d 100%); }
+
+        .spinner-bolt {
+            width: 60px;
+            height: 60px;
+            border: 3px solid transparent;
+            border-top-color: var(--boutique-gold);
+            border-bottom-color: var(--boutique-gold);
+            border-radius: 50%;
+            animation: spin 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(1); } }
+
+        .checkmark-elite {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: transparent;
+            border: 2px solid var(--boutique-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            animation: eliteIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        @keyframes eliteIn { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+
+        .checkmark-elite i { color: var(--boutique-gold); font-size: 35px; }
+
+        /* System Roast Styling */
+        #system-roast-container {
+            margin-top: 30px;
+            max-width: 400px;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            animation: fadeIn 1s ease 0.5s both;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .roast-header {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--boutique-gold);
+            margin-bottom: 12px;
+            opacity: 0.8;
+        }
+
+        .roast-content {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #fff;
+            line-height: 1.5;
+        }
+
+        .btn-close-elite {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: #444;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .btn-close-elite:hover { color: #fff; }
+
+        .checkout-step { transition: opacity 0.4s, transform 0.4s; }
+        .step-hidden { display: none; opacity: 0; transform: translateX(20px); }
+
+        /* Bank Selection Styling */
+        .bank-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .bank-card:hover {
+            border-color: var(--boutique-gold);
+            background: rgba(212, 175, 55, 0.05);
+        }
+        
+        .bank-card.active {
+            background: var(--boutique-gold);
+            border-color: var(--boutique-gold);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+        }
+        
+        .bank-card.active .bank-name {
+            color: #000 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="checkout-modal">
+    <!-- SVG Gooey Filter -->
+    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style="display:none;">
+        <defs>
+            <filter id="goo">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+                <feBlend in="SourceGraphic" in2="goo" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Payment Overlays -->
+    <div id="loader-overlay">
+        <div class="spinner-bolt"></div>
+        <p class="mt-4 text-white font-inter fw-bold uppercase tracking-[4px] small" style="opacity: 0.6;">Securing Transaction</p>
+    </div>
+
+    <div id="success-overlay">
+        <div class="checkmark-elite">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 class="fw-bold text-white mb-1" style="font-family: 'Playfair Display', serif;">Payment Successful</h3>
+        <p class="text-white-50 small mb-4">Masterpieces acquired. Vault updated.</p>
+        
+        <div id="system-roast-container">
+            <div class="roast-header">System Note</div>
+            <div class="roast-content" id="roast-text">...</div>
+        </div>
+    </div>
+
+    <!-- Interface -->
+    <div class="left-panel">
+        <div>
+            <div class="logo-header mb-5">
+                <h5 class="mb-0 fw-bold">BookSaw</h5>
+            </div>
+            
+            <div class="total-amount-label">Your Investment</div>
+            <div class="total-amount-value">₹ {{ "%.2f"|format(cart_total) }}</div>
+            
+            <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 25px;">
+                <p class="total-amount-label mb-3">Order Gallery ({{ cart_items|length }} Items)</p>
+                <div class="order-gallery">
+                    {% for item in cart_items %}
+                    <div class="gallery-item">
+                        <img src="{{ item.image }}" alt="{{ item.title }}">
+                        <div class="gallery-item-info">
+                            <div class="gallery-item-title">{{ item.title }}</div>
+                            <div class="gallery-item-price">₹{{ "%.2f"|format(item.price) }} × {{ item.quantity }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-auto pt-4 flex flex-row items-center justify-between border-t border-white/5 opacity-40">
+            <span class="text-[9px] uppercase tracking-[2px] font-bold">256-bit SSL</span>
+            <div class="flex gap-3">
+                <i class="fa-brands fa-cc-visa text-xs"></i>
+                <i class="fa-brands fa-cc-mastercard text-xs"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="right-panel">
+        <button onclick="window.location.href='/cart'" class="btn-close-elite"><i class="fa-solid fa-xmark"></i></button>
+        
+        <!-- Step 1: Shipping Details -->
+        <div id="step-shipping" class="checkout-step">
+            <h4 class="section-title">Shipping Sanctuary</h4>
+            <p class="text-white-50 small mb-4">Where should our couriers deliver your masterpieces?</p>
+            
+            {% if saved_address %}
+            <div id="saved-address-card" class="bg-white/5 border border-boutique-gold/30 rounded-xl p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-[10px] uppercase tracking-widest text-boutique-gold font-bold">Saved Sanctuary Found</span>
+                    <span class="badge bg-boutique-gold text-dark text-[10px] px-2 py-1">DEFAULT</span>
+                </div>
+                <p class="text-white/80 mb-3" id="display-saved-address">{{ saved_address }}</p>
+                <div class="d-flex gap-2">
+                    <button type="button" onclick="useSavedAddress()" class="btn btn-sm btn-boutique-gold px-4 py-2 text-[10px] font-bold">DELIVER HERE</button>
+                    <button type="button" onclick="toggleNewAddress()" class="btn btn-sm bg-white/10 text-white px-4 py-2 text-[10px] font-bold">UPDATE ADDRESS</button>
+                </div>
+            </div>
+            {% endif %}
+
+            <div id="address-fields-container" {% if saved_address %}style="display:none;"{% endif %}>
+                <div class="premium-input-group">
+                    <input type="text" id="ship-name" placeholder=" " value="{{ current_user.username }}">
+                    <label>Full Name</label>
+                </div>
+                <div class="premium-input-group">
+                    <input type="text" id="ship-address" placeholder=" ">
+                    <label>Delivery Address</label>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="premium-input-group">
+                            <input type="text" id="ship-city" placeholder=" ">
+                            <label>City</label>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="premium-input-group">
+                            <input type="text" id="ship-zip" placeholder=" ">
+                            <label>Postal Code</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="button" class="btn-pay mt-4" onclick="validateShippingAndProceed()">Continue to Payment</button>
+        </div>
+
+        <!-- Step 2: Payment Details -->
+        <div id="step-payment" class="checkout-step step-hidden">
+            <h4 class="section-title">Vault Access</h4>
+            <p class="text-white-50 small mb-4">Secure your literature using a preferred method.</p>
+            
+            <div class="payment-methods">
+                <div class="nav-indicator-liquid"></div>
+                <button class="active" onclick="switchMethod('card')">Card</button>
+                <button onclick="switchMethod('upi')">UPI</button>
+                <button onclick="switchMethod('net')">Netbanking</button>
+            </div>
+
+            <!-- The invisible real form that will actually hit the backend -->
+            <form id="real-checkout-form" method="POST" action="{{ url_for('process_checkout') }}" style="display:none;">
+                <input type="hidden" name="payment_method" id="real-payment-method" value="Card">
+                <input type="hidden" name="shipping_address" id="real-shipping-address">
+                <input type="hidden" name="full_name" id="real-full-name">
+                <input type="hidden" name="city" id="real-city">
+                <input type="hidden" name="zip" id="real-zip">
+            </form>
+
+            <form id="simulation-form">
+                <div id="meth-card">
+                    <div class="premium-input-group">
+                        <input type="text" id="sim-cc" placeholder=" ">
+                        <label>Card Number</label>
+                        <div id="card-brand-display" class="card-brand-icon">
+                            <i class="fa-regular fa-credit-card"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="premium-input-group">
+                                <input type="text" id="sim-exp" placeholder=" ">
+                                <label>MM / YY</label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="premium-input-group">
+                                <input type="password" id="sim-cvv" placeholder=" ">
+                                <label>CVV</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="premium-input-group">
+                        <input type="text" id="sim-name-card" placeholder=" ">
+                        <label>Cardholder Name</label>
+                    </div>
+                </div>
+
+                <div id="meth-upi" style="display:none;">
+                    <div class="upi-toggle">
+                        <button type="button" id="btn-upi-id" class="active" onclick="toggleUpiView('id')">UPI ID</button>
+                        <button type="button" id="btn-upi-qr" onclick="toggleUpiView('qr')">QR Code</button>
+                    </div>
+
+                    <div id="upi-id-view">
+                        <input type="email" class="form-control" placeholder="e.g. user@okaxis" id="sim-upi">
+                    </div>
+
+                    <div id="upi-qr-view" style="display: none;">
+                        <div class="qr-container bg-white/5 border border-white/10 p-4 rounded-xl text-center mb-4">
+                            <img src="{{ url_for('static', filename='images/upi-qr.jpeg') }}" class="w-40 h-40 mx-auto mb-3 rounded-lg border border-white/10 p-2" alt="UPI QR">
+                            <div class="text-[10px] text-boutique-gold font-bold uppercase tracking-widest">masterasmith@fam</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-4 opacity-50">
+                        <i class="fa-brands fa-google-pay text-2xl"></i>
+                        <i class="fa-solid fa-mobile-screen text-2xl"></i>
+                        <i class="fa-solid fa-building-columns text-2xl"></i>
+                    </div>
+                </div>
+                
+                <div id="meth-net" style="display:none;">
+                    <p class="small text-white-50 mb-3">Popular Institutions</p>
+                    <div class="row g-2 mb-4">
+                        <div class="col-4">
+                            <div class="bank-card" onclick="selectBank('HDFC', this)">
+                                <div class="text-[10px] font-bold bank-name">HDFC</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="bank-card" onclick="selectBank('SBI', this)">
+                                <div class="text-[10px] font-bold bank-name">SBI</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="bank-card" onclick="selectBank('ICICI', this)">
+                                <div class="text-[10px] font-bold bank-name">ICICI</div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" class="form-control" placeholder="Search other institution..." id="net-bank-custom" oninput="selectBank(this.value, null)">
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="button" class="btn-pay group flex items-center justify-center gap-3" style="background: transparent; color: #666; border: 1px solid #333; width: auto; font-size: 0.7rem; padding: 10px 25px;" onclick="switchToStep('shipping')">
+                        <i class="fa-solid fa-arrow-left text-[8px]"></i>
+                        Back
+                    </button>
+                    <button type="submit" class="btn-pay flex-grow-1 overflow-hidden relative">
+                        <span class="relative z-10">Finalize Order</span>
+                        <div class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ROAST_QUOTES = [
+        "Success! You just bought another book you’ll definitely read... eventually. Probably.",
+        "Congratulations! You’ve just successfully completed the 'Buying Books' half of your hobby.",
+        "Oops! Looks like someone just 'accidentally' started a personal library. Again.",
+        "Order Placed. Don’t worry, this book won’t tell anyone how long it sits on your shelf.",
+        "Acquired! You’re only three more books away from needing a bigger house.",
+        "Let’s be honest: you’re here for the aesthetics. Your coffee table thanks you.",
+        "Order Confirmed. If you actually finish this one, even the Dev will be impressed.",
+        "Success! This book is 100% guaranteed to make you look smarter (even if unread).",
+        "Processing... Even the application is impressed by your 'literary ambition' today."
+    ];
+
+    function useSavedAddress() {
+        const saved = "{{ saved_address }}";
+        if (saved) {
+            document.getElementById('ship-address').value = saved;
+            document.getElementById('ship-name').value = "{{ current_user.username }}";
+            switchToStep('payment');
+        }
+    }
+
+    function toggleNewAddress() {
+        const container = document.getElementById('address-fields-container');
+        container.style.display = 'block';
+    }
+
+    function validateShippingAndProceed() {
+        const addrField = document.getElementById('ship-address');
+        const container = document.getElementById('address-fields-container');
+        
+        if (container.style.display !== 'none' && !addrField.value) {
+            alert("Please provide a name and delivery sanctuary address.");
+            return;
+        }
+        switchToStep('payment');
+    }
+
+    function switchToStep(step) {
+        const shipping = document.getElementById('step-shipping');
+        const payment = document.getElementById('step-payment');
+
+        if (step === 'payment') {
+            shipping.classList.add('step-hidden');
+            setTimeout(() => {
+                shipping.style.display = 'none';
+                payment.style.display = 'block';
+                setTimeout(() => payment.classList.remove('step-hidden'), 50);
+            }, 400);
+        } else {
+            payment.classList.add('step-hidden');
+            setTimeout(() => {
+                payment.style.display = 'none';
+                shipping.style.display = 'block';
+                setTimeout(() => shipping.classList.remove('step-hidden'), 50);
+            }, 400);
+        }
+    }
+
+    function toggleUpiView(view) {
+        const idView = document.getElementById('upi-id-view');
+        const qrView = document.getElementById('upi-qr-view');
+        const btnId = document.getElementById('btn-upi-id');
+        const btnQr = document.getElementById('btn-upi-qr');
+
+        if (view === 'id') {
+            idView.style.display = 'block';
+            qrView.style.display = 'none';
+            btnId.classList.add('active');
+            btnQr.classList.remove('active');
+        } else {
+            idView.style.display = 'none';
+            qrView.style.display = 'block';
+            btnId.classList.remove('active');
+            btnQr.classList.add('active');
+        }
+    }
+
+    function selectBank(bank, el) {
+        if (el) {
+            document.querySelectorAll('.bank-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('net-bank-custom').value = '';
+        } else {
+            document.querySelectorAll('.bank-card').forEach(c => c.classList.remove('active'));
+        }
+        document.getElementById('real-payment-method').value = 'Netbanking: ' + bank;
+    }
+
+    function switchMethod(method) {
+        const buttons = document.querySelectorAll('.payment-methods button');
+        buttons.forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+
+        document.getElementById('meth-card').style.display = 'none';
+        document.getElementById('meth-upi').style.display = 'none';
+        document.getElementById('meth-net').style.display = 'none';
+        
+        if(method === 'card') {
+            document.getElementById('meth-card').style.display = 'block';
+        } else if(method === 'upi') {
+            document.getElementById('meth-upi').style.display = 'block';
+        } else {
+            document.getElementById('meth-net').style.display = 'block';
+        }
+        document.getElementById('real-payment-method').value = method.charAt(0).toUpperCase() + method.slice(1);
+    }
+
+    // Card Brand Detection
+    document.getElementById('sim-cc').addEventListener('input', function(e) {
+        let val = e.target.value.replace(/\W/gi, '').replace(/(.{4})/g, '$1 ').trim();
+        e.target.value = val.substring(0, 19);
+
+        const icon = document.getElementById('card-brand-display');
+        const first = val.charAt(0);
+        if (first === '4') {
+            icon.innerHTML = '<i class="fa-brands fa-cc-visa text-primary"></i>';
+            icon.style.opacity = '1';
+        } else if (first === '5') {
+            icon.innerHTML = '<i class="fa-brands fa-cc-mastercard text-warning"></i>';
+            icon.style.opacity = '1';
+        } else if (first === '3') {
+            icon.innerHTML = '<i class="fa-brands fa-cc-amex text-info"></i>';
+            icon.style.opacity = '1';
+        } else {
+            icon.innerHTML = '<i class="fa-regular fa-credit-card"></i>';
+            icon.style.opacity = '0.5';
+        }
+    });
+
+    document.getElementById('sim-exp').addEventListener('input', function(e) {
+        let val = e.target.value.replace(/\W/gi, '');
+        if (val.length >= 2) {
+            val = val.substring(0, 2) + ' / ' + val.substring(2, 4);
+        }
+        e.target.value = val.substring(0, 7);
+    });
+
+    // --- Elite GSAP Animations & Liquid Engine ---
+    (function() {
+        // Essential Scripts for Checkout
+        const scripts = [
+            "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"
+        ];
+
+        let loadedCount = 0;
+        scripts.forEach(src => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = () => {
+                loadedCount++;
+                if (loadedCount === scripts.length) initEliteFlow();
+            };
+            document.head.appendChild(script);
+        });
+
+        function initEliteFlow() {
+            const modal = document.querySelector('.checkout-modal');
+            const leftPanel = document.querySelector('.left-panel');
+            const rightPanel = document.querySelector('.right-panel');
+            const galleryItems = document.querySelectorAll('.gallery-item');
+            
+            // 1. Entrance Orchestration
+            const tl = gsap.timeline({ defaults: { ease: "power4.out", duration: 1.2 } });
+            
+            tl.to(modal, { opacity: 1, y: 0, duration: 1 })
+              .from(leftPanel, { x: -50, opacity: 0 }, "-=0.6")
+              .from(rightPanel, { x: 50, opacity: 0 }, "-=1")
+              .to(galleryItems, { x: 0, opacity: 1, stagger: 0.1, duration: 0.8 }, "-=0.8");
+
+            // 2. Liquid Tab Logic
+            initLiquidTabs();
+        }
+
+        function initLiquidTabs() {
+            const buttons = document.querySelectorAll('.payment-methods button');
+            const indicator = document.querySelector('.nav-indicator-liquid');
+            
+            function moveIndicator(target) {
+                const rect = target.getBoundingClientRect();
+                const parentRect = target.parentElement.getBoundingClientRect();
+                
+                gsap.to(indicator, {
+                    left: rect.left - parentRect.left,
+                    width: rect.width,
+                    duration: 0.6,
+                    ease: "elastic.out(1, 0.75)"
+                });
+            }
+
+            buttons.forEach(btn => {
+                if (btn.classList.contains('active')) moveIndicator(btn);
+                
+                btn.addEventListener('click', (e) => {
+                    moveIndicator(e.target);
+                    // Standard Logic
+                    switchMethod(e.target.innerHTML.toLowerCase());
+                });
+            });
+        }
+    })();
+
+    document.getElementById('simulation-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Sync Shipping details to real form
+        document.getElementById('real-full-name').value = document.getElementById('ship-name').value;
+        document.getElementById('real-shipping-address').value = document.getElementById('ship-address').value;
+        document.getElementById('real-city').value = document.getElementById('ship-city').value;
+        document.getElementById('real-zip').value = document.getElementById('ship-zip').value;
+
+        const loader = document.getElementById('loader-overlay');
+        loader.classList.add('active');
+        
+        const payBtn = e.target.querySelector('.btn-pay:last-child');
+        payBtn.disabled = true;
+
+        setTimeout(() => {
+            loader.classList.remove('active');
+            
+            // Random Roast selection
+            const roastText = document.getElementById('roast-text');
+            roastText.innerText = ROAST_QUOTES[Math.floor(Math.random() * ROAST_QUOTES.length)];
+
+            document.getElementById('success-overlay').classList.add('active');
+            
+            setTimeout(() => {
+                document.getElementById('real-checkout-form').submit();
+            }, 3500); // Give user time to read the roast
+            
+        }, 2500); 
+    });
+</script>
+
+</body>
+</html>

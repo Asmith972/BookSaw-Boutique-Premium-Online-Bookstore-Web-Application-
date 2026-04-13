@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+<!-- Booksaw Boutique Template: cart.html Provide structural layout and dynamic variables via Jinja. -->
+
+{% block title %}Acquisitions Review - BookSaw Boutique{% endblock %}
+
+{% block content %}
+<main class="cart-page pt-32 pb-20 bg-[#fdfaf7]">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col items-center mb-16 text-center">
+            <span class="text-boutique-gold font-inter font-semibold uppercase tracking-[0.3em] text-[10px] mb-4 block">Review</span>
+            <h1 class="font-playfair text-5xl font-bold text-boutique-dark italic">Current Acquisitions</h1>
+            <div class="w-16 h-[1px] bg-boutique-gold/30 mt-8"></div>
+        </div>
+
+        {% if cart_items %}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <!-- Items List -->
+            <div class="lg:col-span-8">
+                <div class="space-y-8">
+                    {% for item in cart_items %}
+                        <div class="cart-item bg-white p-6 rounded-3xl shadow-sm hover:shadow-xl border border-gray-50 flex flex-col md:flex-row items-center gap-8 group overflow-hidden" 
+                             id="cart-row-{{ item.id }}" 
+                             data-item-id="{{ item.id }}" 
+                             data-book-price="{{ item.book.price }}">
+                            <div class="w-32 h-40 shrink-0 bg-gray-50 rounded-2xl overflow-hidden p-4">
+                                <img src="{{ url_for('static', filename=item.book.image_path) }}" alt="{{ item.book.title }}" class="w-full h-full object-contain">
+                            </div>
+                        
+                        <div class="flex-grow">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-boutique-gold mb-2 block">{{ item.book.category }}</span>
+                            <h3 class="font-playfair text-2xl font-bold text-boutique-dark mb-1">{{ item.book.title }}</h3>
+                            <p class="text-gray-400 font-inter text-xs">By {{ item.book.author }}</p>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+                            <!-- Quantity Controls -->
+                                <div class="flex items-center gap-4 bg-gray-50 rounded-full px-5 py-2 border border-gray-100">
+                                    <button type="button" 
+                                            class="ajax-cart-acq-btn text-boutique-dark/60 hover:text-boutique-gold font-bold text-sm transition-colors px-2" 
+                                            data-action="decrease" 
+                                            data-item-id="{{ item.id }}">-</button>
+                                    <span class="font-inter font-bold text-sm text-boutique-dark w-6 text-center inline-block" id="item-qty-{{ item.id }}">{{ item.quantity }}</span>
+                                    <button type="button" 
+                                            class="ajax-cart-acq-btn text-boutique-dark/60 hover:text-boutique-gold font-bold text-sm transition-colors px-2" 
+                                            data-action="increase" 
+                                            data-item-id="{{ item.id }}">+</button>
+                                </div>
+
+                                <div class="text-right min-w-[100px]">
+                                    <span class="text-[9px] text-gray-400 uppercase tracking-widest block mb-1">Total Price</span>
+                                    <span class="font-inter font-bold text-lg text-boutique-dark inline-block" id="item-total-{{ item.id }}">₹{{ "%.2f"|format(item.book.price * item.quantity) }}</span>
+                                </div>
+                                
+                                <button type="button" 
+                                        class="ajax-cart-acq-remove text-boutique-dark/30 hover:text-red-500 transition-colors p-2" 
+                                        data-item-id="{{ item.id }}" 
+                                        title="Remove from Bag">
+                                    <i class="icon icon-close text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="lg:col-span-4">
+                <div class="bg-white p-10 rounded-3xl sticky top-32 shadow-[0_40px_100px_rgba(0,0,0,0.05)] border border-gray-100 overflow-hidden relative">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-boutique-gold/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                    
+                    <h2 class="font-playfair text-3xl font-bold mb-10 italic text-boutique-dark">Investment Summary</h2>
+                    
+                    <div class="space-y-6 mb-10 border-b border-gray-50 pb-10">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-inter text-xs uppercase tracking-widest">Subtotal</span>
+                            <span class="font-inter font-bold text-lg text-boutique-dark" id="cart-subtotal">₹{{ "%.2f"|format(cart_total) }}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-boutique-gold">
+                            <span class="font-inter text-xs uppercase tracking-widest">Curation Fee</span>
+                            <span class="font-inter font-bold text-lg">FREE</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-12">
+                        <span class="font-playfair text-xl italic text-boutique-dark">Grand Total</span>
+                        <span class="font-inter font-bold text-2xl text-boutique-dark" id="cart-grand-total">₹{{ "%.2f"|format(cart_total) }}</span>
+                    </div>
+                    
+                    <a href="{{ url_for('checkout') }}" class="block w-full bg-boutique-dark text-white text-center font-inter font-bold uppercase tracking-widest text-[10px] py-6 rounded-2xl hover:bg-boutique-gold transition-all shadow-xl">
+                        Proceed To Checkout
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-32 bg-white rounded-3xl shadow-sm border border-gray-50 max-w-4xl mx-auto">
+            <h2 class="font-playfair text-3xl font-bold text-gray-300 italic mb-6">Your shopping library is empty.</h2>
+            <p class="text-gray-400 font-inter text-sm mb-12 max-w-sm mx-auto">Selected literary treasures will appear here for your review before final acquisition.</p>
+            <a href="/" class="inline-block bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-12 py-5 rounded-full hover:bg-boutique-gold transition-all duration-500 shadow-xl">
+                Explore The Library
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

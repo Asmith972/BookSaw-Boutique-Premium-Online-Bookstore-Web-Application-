@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+<!-- Booksaw Boutique Template: profile.html Provide structural layout and dynamic variables via Jinja. -->
+
+{% block title %}My Account - BookSaw Boutique{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --soft-bg: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    }
+
+    .profile-page-wrapper {
+        min-height: 100vh;
+        padding: 120px 0 60px;
+        background: var(--soft-bg);
+        transition: background 0.5s ease, color 0.5s ease;
+    }
+
+
+    .dashboard-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 40px;
+    }
+
+    .sidebar {
+        background: white;
+        border-radius: 24px;
+        padding: 30px;
+        height: fit-content;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+
+
+    .sidebar-user {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid #f5f5f5;
+    }
+
+
+
+    .sidebar-avatar {
+        width: 80px;
+        height: 80px;
+        background: var(--boutique-dark);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-family: 'Playfair Display', serif;
+        margin: 0 auto 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .sidebar-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .membership-badge {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--boutique-gold);
+        font-weight: 800;
+    }
+
+    .nav-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .nav-item {
+        margin-bottom: 10px;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        border-radius: 12px;
+        color: #666;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+    .nav-link-custom i {
+        margin-right: 15px;
+        font-size: 1.1rem;
+    }
+
+    .nav-link-custom:hover {
+        color: var(--boutique-dark);
+        background: #fcfaf7;
+    }
+
+    .nav-link-custom.active {
+        color: white;
+    }
+
+    /* Watery Indicator Styles */
+    .nav-menu-wrapper {
+        position: relative;
+    }
+
+    .nav-liquid-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        filter: url('#gooey');
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .nav-indicator-watery {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 48px;
+        background: var(--boutique-gold);
+        border-radius: 14px;
+        z-index: 0;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        pointer-events: none;
+        transition: opacity 0.3s;
+    }
+
+    .nav-item {
+        position: relative;
+        z-index: 2; /* ABOVE the liquid layer */
+        margin-bottom: 8px;
+    }
+
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        border-radius: 12px;
+        color: #666;
+        text-decoration: none !important;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: color 0.4s, background 0.3s;
+        background: transparent !important; /* Force transparency to show liquid layer */
+        border: none !important;
+        outline: none !important;
+    }
+
+    .nav-link-custom:hover {
+        background: transparent !important;
+    }
+
+    .nav-link-custom i {
+        margin-right: 15px;
+        font-size: 1.1rem;
+    }
+
+    .nav-link-custom:hover:not(.active) {
+        color: var(--boutique-dark);
+    }
+
+    .nav-link-custom.active {
+        color: white !important;
+    }
+
+    .nav-link-custom.text-red-500 {
+        color: #ef4444 !important;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.05);
+        min-height: 600px;
+    }
+
+    .dark .content-card {
+        background: rgba(26, 26, 26, 0.7);
+        backdrop-filter: blur(20px);
+        border-color: rgba(255,255,255,0.08);
+    }
+
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f5f5f5;
+    }
+
+    .order-container {
+        background: white;
+        border-radius: 24px;
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .order-container:hover {
+        box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        border-color: var(--boutique-gold);
+    }
+
+    .vip-points-card {
+        background: #fdfaf7;
+        border-radius: 16px;
+        padding: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .vip-progress-bar {
+        background: #eee;
+        border-radius: 100px;
+        height: 6px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .vip-progress-fill {
+        background: var(--boutique-gold);
+        height: 100%;
+        border-radius: 100px;
+        box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    .order-id-badge {
+        background: #fcfaf7;
+        padding: 8px 15px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 60px;
+    }
+
+    .order-status {
+        padding: 8px 16px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        border-radius: 100px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-processing { background: #fff4e6; color: #d9480f; }
+    .status-shipped { background: #e7f5ff; color: #1971c2; }
+    .status-delivered { background: #ebfbee; color: #2b8a3e; }
+    .status-completed { background: #ebfbee; color: #2b8a3e; }
+    .status-cancelled { background: #fff5f5; color: #c92a2a; }
+
+
+
+    .settings-form label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 800;
+        color: #999;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .settings-form .form-control {
+        border-radius: 12px;
+        border: 1px solid #eee;
+        padding: 12px 18px;
+        font-size: 0.95rem;
+        background: #fafafa;
+        transition: all 0.3s;
+    }
+
+    .settings-form .form-control:focus {
+        background: white;
+        border-color: var(--boutique-gold);
+        box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+    }
+
+    .btn-save {
+        background: var(--boutique-dark);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+        transition: all 0.3s;
+        margin-top: 20px;
+    }
+
+    .btn-save:hover {
+        background: var(--boutique-gold);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page-wrapper">
+    <div class="container mx-auto px-6">
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-user relative">
+                    <div class="sidebar-avatar">{{ current_user.username[0]|upper }}</div>
+                    <h4 class="sidebar-name">{{ current_user.username }}</h4>
+                    <div class="membership-badge mb-2">{{ current_user.vip_tier or 'Bronze Reader' }}</div>
+                    
+                    <div class="mt-4 vip-points-card text-left">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[9px] uppercase tracking-widest text-gray-400 font-bold">VIP Points</span>
+                            <span class="text-xs font-bold text-boutique-gold">{{ current_user.vip_points or 0 }}</span>
+                        </div>
+                        <div class="vip-progress-bar mb-1">
+                            {% set points = current_user.vip_points or 0 %}
+                            {% set next_tier_points = 500 if points < 500 else (2000 if points < 2000 else (5000 if points < 5000 else points)) %}
+                            {% set pct = (points / next_tier_points * 100) if next_tier_points > points else 100 %}
+                            <div class="vip-progress-fill" style="width: {{ pct }}%"></div>
+                        </div>
+                        {% if points < 5000 %}
+                        <div class="text-[8px] text-gray-400 text-right">{{ next_tier_points - points }} pts to next tier</div>
+                        {% else %}
+                        <div class="text-[8px] text-boutique-gold font-bold text-right pt-1">Maximum Curator Status</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="nav-menu-wrapper">
+                    <div class="nav-liquid-layer">
+                         <div class="nav-indicator-watery" id="watery-indicator"></div>
+                         <div class="nav-indicator-watery" id="watery-follower" style="opacity: 0"></div>
+                    </div>
+                    <nav class="nav-menu" id="aside-nav">
+                        <div class="nav-item">
+                            <a href="{{ url_for('profile') }}" class="nav-link-custom dashboard-tab {{ 'active' if not active_tab or active_tab == 'orders' else '' }}" data-tab="orders">
+                                <i class="icon icon-clipboard" aria-hidden="true"></i> My Orders
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="{{ url_for('settings') }}" class="nav-link-custom dashboard-tab {{ 'active' if active_tab == 'settings' else '' }}" data-tab="settings">
+                                <i class="icon icon-user" aria-hidden="true"></i> Account Settings
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="#" onclick="handleLogout(event)" class="nav-link-custom text-red-500 hover:bg-red-50">
+                                <i class="icon icon-exit" aria-hidden="true"></i> Sign Out
+                            </a>
+                        </div>
+                    </nav>
+                </div>
+                
+                <!-- Gooey Filter SVG -->
+                <svg width="0" height="0" class="absolute">
+                  <defs>
+                    <filter id="gooey">
+                      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+                      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="gooey" />
+                      <feComposite in="SourceGraphic" in2="gooey" operator="atop"/>
+                    </filter>
+                  </defs>
+                </svg>
+            </aside>
+
+            <!-- Main Content Container (AJAX Target) -->
+            <main class="content-area" id="dashboard-content">
+                {% include 'partials/profile_partial.html' %}
+            </main>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Gooey Watery Indicator Logic
+    const initWateryNav = () => {
+        const indicator = document.getElementById('watery-indicator');
+        const follower = document.getElementById('watery-follower');
+        const activeLink = document.querySelector('.nav-link-custom.active');
+        
+        if (activeLink && indicator && follower) {
+            const rect = activeLink.getBoundingClientRect();
+            const parentRect = activeLink.closest('.nav-menu-wrapper').getBoundingClientRect();
+            const y = rect.top - parentRect.top;
+            
+            gsap.set([indicator, follower], {
+                y: y,
+                height: rect.height,
+                opacity: 1
+            });
+        }
+    };
+
+    const moveIndicator = (target) => {
+        const indicator = document.getElementById('watery-indicator');
+        const follower = document.getElementById('watery-follower');
+        if (!indicator || !follower || !target) return;
+
+        const rect = target.getBoundingClientRect();
+        const parentRect = target.closest('.nav-menu-wrapper').getBoundingClientRect();
+        const targetY = rect.top - parentRect.top;
+
+        // Kill any ongoing tweens for rapid clicks
+        gsap.killTweensOf([indicator, follower]);
+
+        // Sticky Bridge Physics Timeline
+        const tl = gsap.timeline();
+        
+        // 1. Leader shoots ahead quickly
+        tl.to(indicator, {
+            y: targetY,
+            duration: 0.25,
+            ease: "power2.inOut"
+        });
+
+        // 2. Follower snaps to catch up faster
+        tl.to(follower, {
+            y: targetY,
+            duration: 0.35,
+            ease: "back.out(1.2)",
+            onStart: () => {
+                // Secondary stretch distortion during the snap
+                gsap.to([indicator, follower], { scaleY: 1.1, duration: 0.15, yoyo: true, repeat: 1 });
+            }
+        }, "-=0.15"); // Tighter overlap
+    };
+
+    // 2. AJAX Tab Switching
+    let isFetching = false;
+    const tabCache = {}; // Client-side Tab Memoization Cache
+
+    document.addEventListener('click', async function(e) {
+        const tabLink = e.target.closest('.dashboard-tab');
+        if (!tabLink || isFetching) return;
+        
+        e.preventDefault();
+        
+        const url = tabLink.getAttribute('href');
+        if (url === window.location.pathname) return; // Prevent reloading same tab
+        
+        const contentArea = document.getElementById('dashboard-content');
+        isFetching = true;
+        
+        // Update Active States
+        document.querySelectorAll('.dashboard-tab').forEach(t => t.classList.remove('active'));
+        tabLink.classList.add('active');
+        
+        // Move Watery Indicator
+        moveIndicator(tabLink);
+
+        // Fetch Content
+        try {
+            // Very fast out transition
+            gsap.killTweensOf(contentArea);
+            const outTransition = gsap.to(contentArea, { opacity: 0, duration: 0.15 });
+            
+            let html;
+            // Intercept from cache instead of pinging backend constantly
+            if (tabCache[url]) {
+                html = tabCache[url];
+            } else {
+                const response = await fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                html = await response.text();
+                tabCache[url] = html; // Secure inside dictionary
+            }
+            
+            await outTransition; // Guarantee visual wipe is done
+            
+            contentArea.innerHTML = html;
+            
+            // Sync URL
+            history.pushState(null, '', url);
+            
+            // Soft transition (in)
+            gsap.fromTo(contentArea, 
+                { opacity: 0, y: -10 }, 
+                { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }
+            );
+        } catch (err) {
+            console.error("Dashboard switch failed:", err);
+            window.location.href = url; // Fallback
+        } finally {
+            isFetching = false;
+        }
+    });
+
+
+
+    function toggleOrderDetails(orderId) {
+        const details = document.getElementById(`details-${orderId}`);
+        const chevron = document.getElementById(`chevron-${orderId}`);
+        
+        if (details.classList.contains('hidden')) {
+            details.classList.remove('hidden');
+            chevron.style.transform = 'rotate(180deg)';
+        } else {
+            details.classList.add('hidden');
+            chevron.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+        initWateryNav();
+
+    });
+
+    // Handle back button
+    window.addEventListener('popstate', () => {
+        window.location.reload(); 
+    });
+</script>
+{% endblock %}

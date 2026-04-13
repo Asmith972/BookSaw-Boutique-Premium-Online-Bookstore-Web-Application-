@@ -1,0 +1,13 @@
+{
+  "name": "booksaw-boutique",
+  "version": "2.0.0",
+  "description": "Premium Online Bookstore",
+  "scripts": {
+    "deploy": "npx firebase deploy --non-interactive --project booksaw-boutique-2026-v1",
+    "build:css": "npx tailwindcss -i ./static/src/input.css -o ./static/dist/output.css",
+    "watch:css": "npx tailwindcss -i ./static/src/input.css -o ./static/dist/output.css --watch"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.0.0"
+  }
+}

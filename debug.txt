@@ -1,0 +1,12 @@
+{
+  "title": "1984",
+  "author": "George Orwell",
+  "category": "Classic",
+  "description": "A haunting prophetic vision of the future.",
+  "price": 29.99,
+  "previous_price": 45.0,
+  "image_path": "static/images/real_covers/premium_1984.jpg",
+  "is_featured": true,
+  "is_popular": true,
+  "has_offer": true
+}

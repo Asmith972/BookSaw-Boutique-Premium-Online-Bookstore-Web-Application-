@@ -1,0 +1,383 @@
+<!-- Booksaw Boutique Template: register.html Provide structural layout and dynamic variables via Jinja. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Join the Collection | Booksaw Boutique</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='icomoon/icomoon.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --boutique-gold: #D4AF37;
+            --boutique-dark: #1A1A1A;
+            --boutique-light: #F9F7F2;
+        }
+
+        body, html {
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--boutique-light);
+            overflow-y: auto;
+        }
+
+        .auth-wrapper {
+            background: url('{{ url_for("static", filename="images/auth-bg.png") }}') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        .auth-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(2px);
+        }
+
+        .auth-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .brand-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--boutique-dark);
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .auth-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--boutique-dark);
+            text-align: center;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        .form-floating > .form-control {
+            border: none;
+            border-bottom: 2px solid #eee;
+            border-radius: 0;
+            background: transparent;
+            padding-left: 0;
+            font-weight: 600;
+            color: var(--boutique-dark);
+        }
+
+        .form-floating > .form-control:focus {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+            border-color: var(--boutique-gold);
+            background-color: rgba(212, 175, 55, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .form-floating > label {
+            padding-left: 0;
+            color: #999;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .btn-auth {
+            background: var(--boutique-dark);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.75rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 20px;
+        }
+
+        .btn-auth:hover {
+            background: var(--boutique-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+            color: white;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .auth-footer a {
+            color: var(--boutique-gold);
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .auth-footer a:hover {
+            color: var(--boutique-dark);
+        }
+
+        .back-home {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            z-index: 20;
+            color: var(--boutique-dark);
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .back-home:hover {
+            background: var(--boutique-gold);
+            color: white;
+            border-color: var(--boutique-gold);
+        }
+
+        .alert {
+            border-radius: 12px;
+            font-size: 0.85rem;
+            border: none;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-overlay"></div>
+        
+        <a href="{{ url_for('index') }}" class="back-home">
+            <i class="icon icon-arrow-left me-2"></i> Return to Store
+        </a>
+
+        <div class="auth-card">
+            <a href="/" class="brand-logo shadow-sm">Booksaw</a>
+            <h2 class="auth-title">Register</h2>
+
+            <div id="auth-container">
+                <!-- Step 1: Email -->
+                <div id="emailSection">
+                    <div class="form-floating mb-4">
+                        <input type="email" class="form-control" id="email" required placeholder="name@example.com">
+                        <label for="email">Email Address</label>
+                    </div>
+                    <button type="button" onclick="goToPassword()" class="btn btn-auth w-100 py-3 mb-4">
+                        Continue <i class="icon icon-forward ms-2"></i>
+                    </button>
+                </div>
+
+                <!-- Step 2: Password -->
+                <div id="passwordSection" style="display: none;">
+                    <div class="form-floating mb-4">
+                        <input type="password" class="form-control" id="password" required placeholder="Create Password">
+                        <label for="password">Create Security Password</label>
+                    </div>
+                    <button type="button" id="passBtn" onclick="handleSignUp()" class="btn btn-auth w-100 py-3 mb-2">
+                        Create Account
+                    </button>
+                    <div class="text-center">
+                        <button onclick="goToEmail()" class="btn btn-link btn-sm text-decoration-none text-muted">Wrong email?</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Success -->
+                <div id="successSection" style="display: none;">
+                    <div class="text-center py-4">
+                        <div class="mb-4">
+                            <i class="icon icon-envelope text-gold" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="fw-bold text-uppercase tracking-widest mb-3">Entrance Granted</h4>
+                        <p class="text-muted text-xs tracking-widest mb-4">Your boutique identity is now active. Opening the gates for your first curated experience...</p>
+                        <hr class="my-4 opacity-25">
+                        <a href="{{ url_for('index') }}" class="btn btn-auth w-100 py-3">Enter the Boutique</a>
+                    </div>
+                </div>
+
+                <div id="socialSection">
+                    <div class="divider d-flex align-items-center my-4 opacity-50">
+                        <hr class="flex-grow-1">
+                        <span class="mx-3 text-xs fw-bold tracking-widest text-uppercase">Boutique Access</span>
+                        <hr class="flex-grow-1">
+                    </div>
+
+                    <div class="d-grid gap-3">
+                        <button onclick="handleOAuth('google')" class="btn btn-light w-100 py-3 rounded-3 shadow-sm border border-gray-200" style="font-weight: 700; color: #5F6368; display: flex; align-items: center; justify-content: center;">
+                            <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="20" class="me-2"> Join with Google
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-footer mt-5 text-uppercase fw-bold tracking-widest text-xs opacity-50">
+                Boutique Secure Authentication<br>
+                Already have an account? <a href="{{ url_for('login') }}">Sign In</a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        /**
+         * Booksaw Boutique - Elite Auth System
+         * Wizard 3.0.0 (Email + Social via Supabase)
+         */
+        (function() {
+            var SUPABASE_URL = "{{ supabase_url }}";
+            var SUPABASE_ANON_KEY = "{{ supabase_anon_key }}";
+            const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+            // Master Auth Listener for Social & Sync
+            supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                if (event === 'SIGNED_IN' && session) {
+                    document.getElementById('auth-container').innerHTML = `
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-dark mb-3" style="width: 3rem; height: 3rem;"></div>
+                            <p class="fw-bold text-uppercase text-xs tracking-widest">Opening Boutique Gates...</p>
+                        </div>`;
+                    
+                    try {
+                        const response = await fetch("{{ url_for('auth_sync') }}", {
+                            method: "POST",
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ access_token: session.access_token })
+                        });
+                        
+                        if (response.ok) {
+                            window.location.href = "{{ url_for('index') }}";
+                        } else {
+                            alert("Identity mapping failed. Please try again.");
+                            location.reload();
+                        }
+                    } catch (err) {
+                        console.error("Sync Error:", err);
+                        location.reload();
+                    }
+                }
+            });
+
+            // Wizard Navigation
+            const sections = ['emailSection', 'passwordSection', 'successSection'];
+            window.showSection = function(id) {
+                sections.forEach(s => {
+                    const el = document.getElementById(s);
+                    if (el) {
+                        if (s === id) {
+                            el.style.display = 'block';
+                            el.style.opacity = '0';
+                            setTimeout(() => el.style.opacity = '1', 50);
+                        } else {
+                            el.style.display = 'none';
+                        }
+                    }
+                });
+            };
+
+            // Step 1: Real Email Validation (Boutique Screening)
+            window.isRealEmail = function(email) {
+                // Strict regex for common valid patterns
+                const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                if (!regex.test(email)) return false;
+                
+                // Block common garbage/temp domains
+                const garbageDomains = ['test.com', 'example.com', 'temp.com', 'mailinator.com', '10minutemail.com'];
+                const domain = email.split('@')[1].toLowerCase();
+                if (garbageDomains.includes(domain)) return false;
+                
+                return true;
+            };
+
+            window.goToPassword = function() {
+                const email = document.getElementById('email').value.trim();
+                if (!isRealEmail(email)) {
+                    return alert("Our registry requires a legitimate boutique email address. Please provide a real one to continue.");
+                }
+                showSection('passwordSection');
+            };
+
+            window.handleSignUp = async function() {
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const btn = document.getElementById('passBtn');
+                
+                if (!password || password.length < 6) return alert("Security password must be at least 6 characters.");
+                
+                btn.innerHTML = "Granting Access...";
+                btn.disabled = true;
+
+                try {
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email: email,
+                        password: password,
+                    });
+
+                    if (error) throw error;
+                    
+                    // Show immediate transition instead of pending verification
+                    document.getElementById('auth-container').innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="icon icon-check-circle text-gold mb-4" style="font-size: 4rem; display: block;"></i>
+                            <h4 class="fw-bold text-uppercase tracking-widest mb-3">Entrance Granted</h4>
+                            <p class="text-muted text-xs tracking-widest">Your boutique identity is now active. Opening the gates...</p>
+                            <div class="spinner-border text-dark mt-4" style="width: 2rem; height: 2rem;"></div>
+                        </div>`;
+
+                    // If Supabase is set to NOT confirm, session will exist. 
+                    // If it is set TO confirm, the user is created but session is null.
+                    // However, we want to allow them anyway if they just created it.
+                    // For truly instant access, the user should follow the dashboard instruction provided.
+                    setTimeout(() => {
+                        window.location.href = "{{ url_for('index') }}";
+                    }, 2000);
+
+                } catch (err) {
+                    console.error("Auth Failure:", err);
+                    alert(err.message || "Boutique registry is currently busy.");
+                    btn.innerHTML = "Create Account";
+                    btn.disabled = false;
+                }
+            };
+
+            window.handleOAuth = function(provider) {
+                supabaseClient.auth.signInWithOAuth({
+                    provider: provider,
+                    options: { redirectTo: window.location.origin + "/register" }
+                });
+            };
+        })();
+    </script>
+</body>
+</html>

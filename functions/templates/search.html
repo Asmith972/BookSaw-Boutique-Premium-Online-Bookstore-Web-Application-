@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+<!-- Booksaw Boutique Template: search.html Provide structural layout and dynamic variables via Jinja. -->
+
+{% block title %}Search Results - BookSaw Elite{% endblock %}
+
+{% block content %}
+<main class="pt-32 pb-20">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-gray-100 pb-8">
+            <div>
+                <span class="text-boutique-gold font-inter font-semibold uppercase tracking-widest text-[10px] mb-2 block">Curation</span>
+                {% if query %}
+                    <h2 class="font-playfair text-4xl font-bold text-boutique-dark italic">Results for "{{ query }}"</h2>
+                {% else %}
+                    <h2 class="font-playfair text-4xl font-bold text-boutique-dark italic">The Master Collection</h2>
+                {% endif %}
+            </div>
+            
+            <div class="mt-8 md:mt-0 flex items-center space-x-6">
+                <div class="sort-by">
+                    <label class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2 block">Ordering</label>
+                    <select id="sort-filter" class="bg-boutique-light border-none rounded-lg text-xs font-semibold px-4 py-2 focus:ring-1 focus:ring-boutique-gold/20">
+                        <option value="/search?{{ request.query_string.decode().replace('&sort=' + request.args.get('sort', ''), '') }}&sort=newest" {% if not request.args.get('sort') or request.args.get('sort') == 'newest' %}selected{% endif %}>Chronological</option>
+                        <option value="/search?{{ request.query_string.decode().replace('&sort=' + request.args.get('sort', ''), '') }}&sort=price_low" {% if request.args.get('sort') == 'price_low' %}selected{% endif %}>Price: Ascending</option>
+                        <option value="/search?{{ request.query_string.decode().replace('&sort=' + request.args.get('sort', ''), '') }}&sort=price_high" {% if request.args.get('sort') == 'price_high' %}selected{% endif %}>Price: Descending</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Genre Filters -->
+        <div class="flex flex-wrap gap-3 mb-12" id="genre-filters">
+            <a href="/search{{ '?q=' + query if query else '' }}" 
+               data-category=""
+               class="genre-filter px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all {% if not request.args.get('category') %}bg-boutique-dark text-white active-filter{% else %}bg-gray-50 text-gray-400 hover:bg-gray-100{% endif %}">
+               All Works
+            </a>
+            {% for cat in ['Business', 'Technology', 'Romance', 'Adventure', 'Fiction', 'Self-Help', 'Philosophy'] %}
+            <a href="/search?category={{ cat }}{{ '&q=' + query if query else '' }}{{ '&sort=' + request.args.get('sort', '') if request.args.get('sort') else '' }}" 
+               data-category="{{ cat }}"
+               class="genre-filter px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all {% if request.args.get('category') == cat %}bg-boutique-gold text-white shadow-lg shadow-boutique-gold/30 active-filter{% else %}bg-gray-50 text-gray-400 hover:bg-gray-100{% endif %}">
+                {{ cat }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10" id="books-grid">
+            {% include 'partials/book_grid.html' %}
+        </div>
+        
+        <div class="mt-20 border-t border-gray-100 pt-10 text-center">
+            <a href="/" class="text-boutique-dark/50 hover:text-boutique-dark font-inter font-bold uppercase tracking-widest text-[10px] transition-colors italic">Return to Sanctuary</a>
+        </div>
+    </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const grid = document.querySelector('#books-grid');
+    const filters = document.querySelectorAll('.genre-filter');
+    const sortSelect = document.querySelector('#sort-filter');
+    
+    function fetchResults(url) {
+        // AJAX Fetch
+        fetch(url, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            grid.innerHTML = data.html;
+            
+            // Update Browser URL without reload
+            history.pushState(null, '', url);
+            
+            // Re-initialize wishlist toggles for new items
+            if (window.initializeWishlistToggles) {
+                window.initializeWishlistToggles();
+            }
+        })
+        .catch(err => {
+            console.error('Filtering error:', err);
+            window.location.href = url; // Fallback to normal load
+        });
+    }
+
+    filters.forEach(filter => {
+        filter.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.getAttribute('href');
+            
+            // Update active state
+            filters.forEach(f => {
+                f.classList.remove('bg-boutique-dark', 'bg-boutique-gold', 'text-white', 'shadow-lg', 'shadow-boutique-gold/30', 'active-filter');
+                f.classList.add('bg-gray-50', 'text-gray-400');
+            });
+            
+            const isAll = !this.dataset.category;
+            this.classList.remove('bg-gray-50', 'text-gray-400');
+            if (isAll) {
+                this.classList.add('bg-boutique-dark', 'text-white', 'active-filter');
+            } else {
+                this.classList.add('bg-boutique-gold', 'text-white', 'shadow-lg', 'shadow-boutique-gold/30', 'active-filter');
+            }
+
+            fetchResults(url);
+        });
+    });
+
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            fetchResults(this.value);
+        });
+    }
+});
+</script>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+</style>
+{% endblock %}

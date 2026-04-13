@@ -1,0 +1,521 @@
+{% extends "base.html" %}
+<!-- Booksaw Boutique Template: book_detail.html Provide structural layout and dynamic variables via Jinja. -->
+
+{% block title %}{{ book.title }} - BookSaw Boutique{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    :root {
+        --sticky-bar-height: 80px;
+    }
+
+    .book-dna-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin: 2rem 0;
+        padding: 1.5rem;
+        background: #fdfaf7;
+        border-radius: 1rem;
+        border: 1px solid rgba(212, 175, 55, 0.1);
+    }
+
+
+
+    .dna-item {
+        text-align: center;
+    }
+
+    .dna-icon {
+        color: var(--boutique-gold);
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .dna-label {
+        display: block;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #999;
+        font-weight: 700;
+    }
+
+    .dna-value {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        color: var(--boutique-dark);
+        font-size: 1.1rem;
+    }
+
+
+
+    .sentiment-bar-container {
+        height: 8px;
+        background: #eee;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+
+
+
+    .sentiment-bar-fill {
+        height: 100%;
+        background: var(--boutique-gold);
+        width: 0%; /* Animated via script or inline */
+        transition: width 1s ease-out;
+    }
+
+    .top-review-quote {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-size: 1.5rem;
+        line-height: 1.6;
+        color: var(--boutique-dark);
+        border-left: 3px solid var(--boutique-gold);
+        padding-left: 2rem;
+        margin: 3rem 0;
+    }
+
+
+
+    #sticky-purchase-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+        padding: 1rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 1000;
+        transform: translateY(100%);
+        transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+
+
+    #sticky-purchase-bar.visible {
+        transform: translateY(0);
+    }
+
+    @media (min-width: 1024px) {
+        #sticky-purchase-bar {
+            top: 0;
+            bottom: auto;
+            transform: translateY(-100%);
+        }
+    }
+
+    .star-rating {
+        color: #FFD700;
+        font-size: 0.9rem;
+    }
+
+    .star-rating.inactive {
+        color: #ddd;
+    }
+
+    .wishlist-btn {
+        transition: all 0.3s ease;
+    }
+    
+    .wishlist-btn:hover {
+        color: #e63946;
+        transform: scale(1.1);
+    }
+
+    .shimmer-btn {
+        position: relative;
+        overflow: hidden;
+    }
+    .shimmer-btn::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+        transform: skewX(-20deg);
+        animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { left: -100%; }
+        20% { left: 200%; }
+        100% { left: 200%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-24">
+    <nav class="flex flex-wrap items-center gap-4 mb-12 text-xs font-bold uppercase tracking-widest text-gray-400">
+        <a href="/" class="hover:text-boutique-gold transition-colors">Library</a>
+        <span>/</span>
+        <a href="/search?category={{ book.category }}" class="hover:text-boutique-gold transition-colors">{{ book.category }}</a>
+        <span>/</span>
+        <span class="text-boutique-dark line-clamp-1 max-w-[200px] md:max-w-md">{{ book.title }}</span>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row gap-20">
+        <!-- Left: Image & Sticky Trigger -->
+        <div class="w-full lg:w-2/5">
+            <div class="relative group" id="main-cta-trigger">
+                <div class="absolute -inset-10 bg-boutique-gold/5 rounded-full blur-3xl opacity-50"></div>
+                <img src="{{ url_for('static', filename=book.image_path) }}" alt="{{ book.title }}" 
+                     class="relative w-full rounded-2xl shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]">
+            </div>
+        </div>
+
+        <!-- Right: Content -->
+        <div class="w-full lg:w-3/5">
+            <span class="text-boutique-gold font-inter font-bold uppercase tracking-[0.4em] text-[10px] mb-4 block">Curator's Selection</span>
+            <h1 class="font-playfair text-5xl lg:text-7xl font-bold text-boutique-dark mb-6 leading-tight">{{ book.title }}</h1>
+            
+            <div class="flex items-center space-x-6 mb-10">
+                <span class="text-gray-400 font-inter font-bold tracking-widest text-xs uppercase">By <span class="text-boutique-dark">{{ book.author }}</span></span>
+                <div class="flex items-center">
+                    <div class="star-rating mr-3">
+                        {% for i in range(1, 6) %}
+                        <i class="fa-solid fa-star {{ 'inactive' if i > book.rating|int }}"></i>
+                        {% endfor %}
+                    </div>
+                    <span class="font-inter font-bold text-xs text-boutique-dark">({{ book.rating }} / {{ book.review_count }} Reviews)</span>
+                </div>
+            </div>
+
+            <div class="flex items-baseline space-x-6 mb-12">
+                <span class="text-boutique-dark font-playfair font-bold text-5xl">₹{{ "%.2f"|format(book.price) }}</span>
+                {% if book.previous_price %}
+                <span class="text-gray-400 line-through font-inter text-2xl italic">₹{{ "%.2f"|format(book.previous_price) }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Book DNA Grid -->
+            <div class="book-dna-grid animate-on-scroll">
+                <div class="dna-item">
+                    <i class="fa-solid fa-book-open dna-icon"></i>
+                    <span class="dna-label">Volume</span>
+                    <span class="dna-value">{{ book.pages }} Pages</span>
+                </div>
+                <div class="dna-item">
+                    <i class="fa-solid fa-bookmark dna-icon"></i>
+                    <span class="dna-label">Format</span>
+                    <span class="dna-value">{{ book.format }}</span>
+                </div>
+                <div class="dna-item">
+                    <i class="fa-solid fa-clock dna-icon"></i>
+                    <span class="dna-label">Read Time</span>
+                    <span class="dna-value">{{ book.reading_time }} Hours</span>
+                </div>
+            </div>
+
+            <div class="font-inter text-gray-600 text-lg leading-[2.25] mb-12 whitespace-pre-line text-justify">
+                {{ book.description or "A profound literary masterpiece that explores the depths of the human experience with unparalleled sophistication and grace." }}
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-wrap items-center gap-6 mb-16">
+                <form action="{{ url_for('add_to_cart', book_id=book.id) }}" method="POST">
+                    <button type="submit" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-16 py-6 rounded-xl hover:bg-boutique-gold transition-all shadow-2xl shimmer-btn z-10">
+                        Acquire for Library
+                    </button>
+                </form>
+                {% if current_user.is_authenticated %}
+                <button type="button" class="wishlist-toggle wishlist-btn text-3xl transition-colors hover:text-red-500 {% if not in_wishlist %}text-gray-300{% endif %}" data-book-id="{{ book.id }}">
+                    <i class="{% if in_wishlist %}fa-solid fa-heart text-red-500{% else %}fa-regular fa-heart{% endif %}"></i>
+                </button>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="wishlist-btn text-gray-300 hover:text-red-500 text-3xl flex items-center">
+                    <i class="icon icon-heart-o"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Section -->
+    <section class="mt-40">
+        <div class="flex items-center justify-between mb-16">
+            <div>
+                <span class="text-boutique-gold font-inter font-bold uppercase tracking-[0.3em] text-[10px] mb-4 block">Refined Selection</span>
+                <h2 class="font-playfair text-4xl font-bold text-boutique-dark italic">Readers Also Liked</h2>
+            </div>
+            <a href="/search?category={{ book.category }}" class="text-[10px] font-bold uppercase tracking-widest border-b border-boutique-gold/30 pb-2 hover:text-boutique-gold transition-all">Explore Category →</a>
+        </div>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-12">
+            {% for rec in recommendations %}
+            <div class="bg-[#fcfcfc] border border-gray-100 p-6 rounded-2xl hover:bg-white hover:shadow-2xl transition-all duration-500 h-full flex flex-col group">
+                <div class="relative mb-6 overflow-hidden rounded-xl aspect-[3/4] bg-white">
+                    <img src="{{ url_for('static', filename=rec.image_path) }}" alt="{{ rec.title }}" 
+                        class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110">
+                    
+                    <div class="absolute inset-0 bg-boutique-dark/60 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col items-center justify-center p-4">
+                        <form action="{{ url_for('add_to_cart', book_id=rec.id) }}" method="POST" class="w-full mb-2">
+                            <button type="submit" class="w-full bg-boutique-gold text-white font-inter font-bold uppercase tracking-widest text-[10px] md:text-xs py-3 rounded-md hover:bg-white hover:text-boutique-dark transition-all">
+                                Buy Now
+                            </button>
+                        </form>
+                        <a href="{{ url_for('book_detail', book_id=rec.id) }}" class="w-full bg-white/20 text-white font-inter font-bold uppercase tracking-widest text-[10px] md:text-xs py-3 rounded-md hover:bg-white hover:text-boutique-dark transition-all border border-white/30 text-center">
+                            More Details
+                        </a>
+                    </div>
+                </div>
+
+                <h4 class="font-playfair text-lg font-bold text-boutique-dark mb-1 line-clamp-1">{{ rec.title }}</h4>
+                <p class="text-gray-400 text-xs font-inter mb-4 line-clamp-1">{{ rec.author }}</p>
+                
+                <div class="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
+                    <span class="font-inter font-bold text-lg text-boutique-dark">₹{{ "%.2f"|format(rec.price) }}</span>
+                    <span class="text-[10px] md:text-xs uppercase tracking-widest text-boutique-gold font-bold">{{ rec.category }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="mt-40 bg-gray-50 rounded-3xl p-12 lg:p-24">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="font-playfair text-4xl font-bold text-boutique-dark mb-16 text-center">Library Records & Reviews</h2>
+
+            <!-- Sentiment Gauge Summary -->
+            <div class="bg-white rounded-3xl p-12 shadow-sm border border-gray-100 mb-16 flex flex-col md:flex-row items-center gap-12">
+                <div class="flex-shrink-0 text-center md:text-left relative">
+                    <span class="block text-[8px] font-bold text-boutique-gold uppercase tracking-[0.3em] mb-4">Global Sentiment</span>
+                    <div class="flex items-end justify-center md:justify-start gap-2 mb-2">
+                        <span class="font-playfair text-7xl font-bold text-boutique-dark leading-none">{{ book.rating }}</span>
+                        <span class="font-inter text-base text-gray-400 font-bold mb-2 uppercase tracking-widest">/ 5.0</span>
+                    </div>
+                    <div class="flex items-center justify-center md:justify-start gap-1 text-xl mb-3">
+                        {% for i in range(1, 6) %}
+                        <i class="fa-solid fa-star {{ 'text-boutique-gold' if i <= book.rating|int else 'text-gray-200' }}"></i>
+                        {% endfor %}
+                    </div>
+                    <span class="text-[10px] uppercase font-bold text-gray-400 tracking-widest">{{ book.review_count }} Certified Reviews</span>
+                </div>
+                
+                <div class="flex-grow w-full border-t md:border-t-0 md:border-l border-gray-100 pt-8 md:pt-0 md:pl-12">
+                     <span class="block text-[8px] font-bold text-boutique-dark uppercase tracking-[0.3em] mb-6 hidden md:block">Curator's Highlight</span>
+                    {% if reviews %}
+                    <div class="relative">
+                        <i class="fa-solid fa-quote-left absolute -top-4 -left-3 text-4xl text-gray-100 z-0"></i>
+                        <p class="relative z-10 font-playfair text-xl text-gray-600 italic leading-loose mb-6">
+                            "{{ reviews[0].comment }}"
+                        </p>
+                        <div class="flex items-center justify-end gap-3 mt-4">
+                            <h4 class="font-playfair text-3xl font-bold uppercase tracking-widest text-[#1a1a1a]">Reader Verdict</h4>{{ reviews[0].user_name }}</span>
+                            <div class="w-8 h-8 rounded-full bg-boutique-gold/10 text-boutique-gold flex items-center justify-center font-bold text-xs uppercase">
+                                {{ reviews[0].user_name[0] }}
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="font-inter text-gray-400 italic text-sm mt-4 text-center md:text-left">No highlights available for this edition yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Reviews List -->
+            <div class="space-y-12 mb-24" id="reviews-container">
+                {% for review in reviews %}
+                <div class="bg-white p-8 sm:p-12 rounded-2xl shadow-sm border border-transparent hover:border-boutique-gold/20 hover:shadow-xl transition-all duration-500 relative group" id="review-{{ review.id }}">
+                    <div class="flex flex-col sm:flex-row justify-between items-start gap-6 mb-8">
+                        <div class="flex items-center gap-5">
+                            <div class="w-14 h-14 rounded-full bg-gray-50 text-boutique-dark border border-gray-100 flex items-center justify-center font-playfair font-bold text-2xl uppercase shadow-sm">
+                                {{ review.user_name[0] if review.user_name else '?' }}
+                            </div>
+                            <div>
+                                <span class="block font-inter font-bold uppercase tracking-widest text-xs text-boutique-dark mb-2">{{ review.user_name }}</span>
+                                <span class="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                    <i class="fa-solid fa-circle-check text-green-500"></i> Verified Patron <span class="text-gray-300">•</span> {{ review.created_at.strftime('%B %d, %Y') }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="flex gap-1 text-sm bg-gray-50 px-4 py-2 rounded-full border border-gray-100">
+                                {% for i in range(1, 6) %}
+                                <i class="fa-solid fa-star {{ 'text-boutique-gold' if i <= review.rating else 'text-gray-200' }}"></i>
+                                {% endfor %}
+                            </div>
+                            
+                            {% if current_user.is_authenticated and review.user_id == current_user.id %}
+                            <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="toggleEdit('{{ review.id }}')" class="text-xs font-bold uppercase tracking-widest text-boutique-gold hover:text-boutique-dark transition-colors">Edit</button>
+                                <span class="text-gray-200">|</span>
+                                <button onclick="deleteReview('{{ review.id }}')" class="text-xs font-bold uppercase tracking-widest text-red-400 hover:text-red-600 transition-colors">Delete</button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div id="review-content-{{ review.id }}">
+                        <p class="font-playfair text-gray-600 text-lg sm:text-xl leading-loose italic">"{{ review.comment }}"</p>
+                    </div>
+
+                    {% if current_user.is_authenticated and review.user_id == current_user.id %}
+                    <div id="edit-form-{{ review.id }}" class="hidden mt-6 bg-gray-50 p-8 rounded-xl border border-boutique-gold/10">
+                        <div class="mb-6">
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Rating</label>
+                            <select id="edit-rating-{{ review.id }}" class="w-full bg-white border-none rounded-xl py-3 px-6 font-inter font-bold focus:ring-2 focus:ring-boutique-gold">
+                                <option value="5" {% if review.rating == 5 %}selected{% endif %}>5 Stars</option>
+                                <option value="4" {% if review.rating == 4 %}selected{% endif %}>4 Stars</option>
+                                <option value="3" {% if review.rating == 3 %}selected{% endif %}>3 Stars</option>
+                                <option value="2" {% if review.rating == 2 %}selected{% endif %}>2 Stars</option>
+                                <option value="1" {% if review.rating == 1 %}selected{% endif %}>1 Star</option>
+                            </select>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Your Review</label>
+                            <textarea id="edit-comment-{{ review.id }}" rows="3" class="w-full bg-white border-none rounded-xl py-4 px-6 font-inter text-gray-600 focus:ring-2 focus:ring-boutique-gold">{{ review.comment }}</textarea>
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="submitEdit('{{ review.id }}')" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[9px] px-8 py-3 rounded-lg hover:bg-boutique-gold transition-all">Save Changes</button>
+                            <button onclick="toggleEdit('{{ review.id }}')" class="text-gray-400 font-inter font-bold uppercase tracking-widest text-[9px] px-8 py-3 hover:text-boutique-dark">Cancel</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                {% if not reviews %}
+                <div class="text-center py-10" id="no-reviews-msg">
+                    <p class="text-gray-400 italic">No records for this edition yet. Be the first to contribute.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if current_user.is_authenticated %}
+            {% set user_review = reviews|selectattr("user_id", "equalto", current_user.id)|first %}
+            <div class="bg-white p-12 rounded-3xl shadow-xl border border-boutique-gold/10">
+                <h3 class="font-playfair text-2xl font-bold text-boutique-dark mb-8">
+                    {{ 'Update Your Record' if user_review else 'Add to Library Records' }}
+                </h3>
+                <form action="{{ url_for('submit_review', book_id=book.id) }}" method="POST">
+                    <div class="mb-8">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Your Assessment (1-5 Stars)</label>
+                        <select name="rating" required class="w-full bg-gray-50 border-none rounded-xl py-4 px-6 font-inter font-bold focus:ring-2 focus:ring-boutique-gold">
+                            <option value="5" {{ 'selected' if user_review and user_review.rating == 5 else '' }}>5 Stars - Masterpiece</option>
+                            <option value="4" {{ 'selected' if user_review and user_review.rating == 4 else '' }}>4 Stars - Excellent</option>
+                            <option value="3" {{ 'selected' if user_review and user_review.rating == 3 else '' }}>3 Stars - Good</option>
+                            <option value="2" {{ 'selected' if user_review and user_review.rating == 2 else '' }}>2 Stars - Average</option>
+                            <option value="1" {{ 'selected' if user_review and user_review.rating == 1 else '' }}>1 Star - Disappointing</option>
+                        </select>
+                    </div>
+                    <div class="mb-8">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Your Review</label>
+                        <textarea name="comment" required rows="4" placeholder="Share your intellectual journey with this book..."
+                                  class="w-full bg-gray-50 border-none rounded-xl py-6 px-8 font-inter text-gray-600 focus:ring-2 focus:ring-boutique-gold">{{ user_review.comment if user_review else '' }}</textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] py-6 rounded-xl hover:bg-boutique-gold transition-all shadow-xl">
+                        {{ 'Update Record' if user_review else 'Submit Record' }}
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <div class="text-center p-12 bg-white rounded-3xl border border-dashed border-gray-200">
+                <p class="text-gray-400 font-inter mb-6">Please sign in to contribute to library records.</p>
+                <a href="{{ url_for('login') }}" class="inline-block text-boutique-gold font-bold uppercase tracking-widest text-xs border-b border-boutique-gold/30 pb-2">Sign In →</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<!-- Sticky Purchase Bar -->
+<div id="sticky-purchase-bar">
+    <div class="flex items-center space-x-6">
+        <img src="{{ url_for('static', filename=book.image_path) }}" class="w-12 h-16 object-cover rounded shadow-md hidden sm:block">
+        <div>
+            <span class="block font-playfair font-bold text-sm text-boutique-dark truncate max-w-[150px] md:max-w-none">{{ book.title }}</span>
+            <span class="block font-inter font-bold text-xs text-boutique-gold">₹{{ "%.2f"|format(book.price) }}</span>
+        </div>
+    </div>
+    <form action="{{ url_for('add_to_cart', book_id=book.id) }}" method="POST">
+        <button type="submit" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[9px] px-8 py-4 rounded-lg hover:bg-boutique-gold transition-all shadow-lg pulse-hover">
+            Buy Now
+        </button>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const stickyBar = document.getElementById('sticky-purchase-bar');
+        const trigger = document.getElementById('main-cta-trigger');
+        
+        window.addEventListener('scroll', function() {
+            const triggerRect = trigger.getBoundingClientRect();
+            if (triggerRect && triggerRect.bottom < 0) {
+                stickyBar.classList.add('visible');
+            } else {
+                stickyBar.classList.remove('visible');
+            }
+        });
+    });
+
+    function toggleEdit(reviewId) {
+        const content = document.getElementById(`review-content-${reviewId}`);
+        const form = document.getElementById(`edit-form-${reviewId}`);
+        content.classList.toggle('hidden');
+        form.classList.toggle('hidden');
+    }
+
+    async function submitEdit(reviewId) {
+        const rating = document.getElementById(`edit-rating-${reviewId}`).value;
+        const comment = document.getElementById(`edit-comment-${reviewId}`).value;
+
+        try {
+            const response = await fetch(`/edit_review/${reviewId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ rating, comment })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                window.location.reload(); // Reload to update averages and UI
+            } else {
+                alert(data.error || 'Failed to update review');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while updating the review');
+        }
+    }
+
+    async function deleteReview(reviewId) {
+        if (!confirm('Are you certain you wish to remove this record from the library?')) return;
+
+        try {
+            const response = await fetch(`/delete_review/${reviewId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to delete review');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the review');
+        }
+    }
+</script>
+{% endblock %}

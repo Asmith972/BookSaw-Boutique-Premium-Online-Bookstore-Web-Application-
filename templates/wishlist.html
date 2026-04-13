@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+<!-- Booksaw Boutique Template: wishlist.html Provide structural layout and dynamic variables via Jinja. -->
+
+{% block title %}My Private Collection - BookSaw Boutique{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .wishlist-hero {
+            background: linear-gradient(to bottom, #fcfcfc, #ffffff);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+        .empty-wishlist-card {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 2rem;
+            padding: 5rem 2rem;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<main class="pt-32 pb-20 bg-white min-h-screen">
+    <div class="container mx-auto px-6">
+        
+        <!-- Premium Header -->
+        <div class="flex flex-col items-center mb-16 text-center">
+            <span class="text-boutique-gold font-inter font-semibold uppercase tracking-[0.3em] text-[10px] mb-4 block">Curated Library</span>
+            <h2 class="font-playfair text-5xl font-bold text-boutique-dark italic">My Wishlist</h2>
+            <div class="w-16 h-[1px] bg-boutique-gold/30 mt-8 mb-4"></div>
+            <p class="text-gray-400 font-inter text-xs tracking-widest uppercase">A personal collection of literary masterpieces waiting for your library.</p>
+        </div>
+
+        {% if wishlist_items %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10" id="wishlist-grid">
+                {% for item in wishlist_items %}
+                <div class="bg-[#fcfcfc] border border-gray-100 p-6 rounded-2xl hover:bg-white hover:shadow-2xl transition-all duration-500 h-full flex flex-col group relative" id="wishlist-item-{{ item.id }}">
+                    <!-- Remove Button (AJAX) -->
+                    <button class="remove-wishlist absolute top-4 right-4 z-20 text-gray-300 hover:text-red-500 transition-colors duration-300 opacity-0 group-hover:opacity-100" 
+                            data-book-id="{{ item.book.id }}"
+                            title="Remove from collection">
+                        <i class="icon icon-close text-xl"></i>
+                    </button>
+
+                    <div class="relative mb-6 overflow-hidden rounded-xl aspect-[3/4] bg-white group-hover:shadow-lg transition-all duration-500">
+                        <img src="{{ url_for('static', filename=item.book.image_path) }}" alt="{{ item.book.title }}" 
+                            class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110">
+                        
+                        <div class="absolute inset-0 bg-boutique-dark/60 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col items-center justify-center p-4">
+                            <form action="{{ url_for('add_to_cart', book_id=item.book.id) }}" method="POST" class="w-full mb-2">
+                                <button type="submit" class="w-full bg-boutique-gold text-white font-inter font-bold uppercase tracking-widest text-[10px] md:text-xs py-3 rounded-md hover:bg-white hover:text-boutique-dark transition-all">
+                                    Add to Library
+                                </button>
+                            </form>
+                            <a href="{{ url_for('book_detail', book_id=item.book.id) }}" class="w-full bg-white/20 text-white font-inter font-bold uppercase tracking-widest text-[10px] md:text-xs py-3 rounded-md hover:bg-white hover:text-boutique-dark transition-all border border-white/30 text-center">
+                                More Details
+                            </a>
+                        </div>
+                    </div>
+
+                    <h4 class="font-playfair text-lg font-bold text-boutique-dark mb-1 line-clamp-1">{{ item.book.title }}</h4>
+                    <p class="text-gray-400 text-xs font-inter mb-4 line-clamp-1">{{ item.book.author }}</p>
+                    
+                    <div class="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
+                        <span class="font-inter font-bold text-lg text-boutique-dark">₹{{ "%.2f"|format(item.book.price) }}</span>
+                        <span class="text-[10px] md:text-xs uppercase tracking-widest text-boutique-gold font-bold">{{ item.book.category }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="max-w-xl mx-auto empty-wishlist-card">
+                <i class="icon icon-clipboard text-6xl text-gray-100 mb-8 block"></i>
+                <h3 class="font-playfair text-3xl font-bold text-boutique-dark mb-4">Your collection is empty</h3>
+                <p class="text-gray-400 font-inter text-sm mb-12">Every great library begins with a single masterpiece. Start exploring our curated collections to find yours.</p>
+                <a href="/search" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-12 py-5 rounded-full hover:bg-boutique-gold transition-all shadow-xl">Explore Collection</a>
+            </div>
+        {% endif %}
+
+        <div class="mt-24 border-t border-gray-100 pt-12 text-center">
+            <a href="/" class="text-boutique-dark/40 hover:text-boutique-dark font-inter font-bold uppercase tracking-widest text-[10px] transition-colors italic">Return to Sanctuary</a>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    $(document).ready(function() {
+        $('.remove-wishlist').on('click', function() {
+            const bookId = $(this).data('book-id');
+            const $item = $(this).closest('.group');
+            
+            // Premium fast-out animation
+            $item.css({
+                'transform': 'scale(0.9)',
+                'opacity': '0',
+                'transition': 'all 0.5s cubic-bezier(0.19, 1, 0.22, 1)'
+            });
+
+            setTimeout(() => {
+                $.ajax({
+                    url: '/wishlist/toggle/' + bookId,
+                    method: 'POST',
+                    success: function(response) {
+                        if (response.status === 'removed') {
+                            $item.remove();
+                            if ($('#wishlist-grid').children().length === 0) {
+                                location.reload(); // Show empty state
+                            }
+                        }
+                    },
+                    error: function() {
+                        // Revert on error
+                        $item.css({
+                            'transform': 'scale(1)',
+                            'opacity': '1'
+                        });
+                        alert('Error updating your collection.');
+                    }
+                });
+            }, 300);
+        });
+    });
+</script>
+{% endblock %}

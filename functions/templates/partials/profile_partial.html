@@ -1,0 +1,177 @@
+<!-- Booksaw Boutique Template: profile_partial.html Provide structural layout and dynamic variables via Jinja. -->
+{% if active_tab == 'orders' %}
+{% endif %}
+
+<div class="content-card shadow-xl border border-gray-100 bg-white rounded-[32px] p-12 transition-all duration-700">
+    {% if active_tab == 'settings' %}
+        <h3 class="section-title text-3xl font-playfair font-bold text-boutique-dark mb-12 border-b border-gray-50 pb-8 italic">Account Profile</h3>
+        <form method="POST" action="{{ url_for('settings') }}" class="settings-form space-y-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="space-y-4">
+                    <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-bold">Pseudonym / Username</label>
+                    <input type="text" name="username" class="form-control w-full bg-gray-50/50 border-gray-100 rounded-2xl py-4 px-6 focus:ring-boutique-gold/20 focus:border-boutique-gold transition-all" value="{{ current_user.username }}" required>
+                </div>
+                <div class="space-y-4">
+                    <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-bold">Email Address</label>
+                    <input type="email" name="email" class="form-control w-full bg-gray-50/50 border-gray-100 rounded-2xl py-4 px-6 focus:ring-boutique-gold/20 focus:border-boutique-gold transition-all" value="{{ current_user.email }}" required>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-bold">Secure Contact Number</label>
+                <input type="text" name="phone_number" class="form-control w-full bg-gray-50/50 border-gray-100 rounded-2xl py-4 px-6" value="{{ current_user.phone_number or '' }}" placeholder="+1 (555) 000-0000">
+            </div>
+
+            <div class="space-y-4">
+                <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-bold">Preferred Shipping Residence</label>
+                <textarea name="shipping_address" class="form-control w-full bg-gray-50/50 border-gray-100 rounded-2xl py-4 px-6 min-h-[120px]" placeholder="Enter your residential address for deliveries">{{ current_user.shipping_address or '' }}</textarea>
+            </div>
+
+            <div class="pt-12 border-t border-gray-50">
+                <h3 class="font-playfair text-2xl font-bold text-boutique-dark mb-8 italic">Security Protocols</h3>
+                <div class="space-y-4">
+                    <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-bold">New Vault Password</label>
+                    <input type="password" name="new_password" class="form-control w-full bg-gray-50/50 border-gray-100 rounded-2xl py-4 px-6" placeholder="Leave blank to keep current">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full md:w-auto bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[11px] px-16 py-5 rounded-2xl hover:bg-boutique-gold transition-all shadow-xl hover:-translate-y-1">Update Registry</button>
+        </form>
+    {% else %}
+        <h3 class="section-title text-3xl font-playfair font-bold text-boutique-dark mb-12 border-b border-gray-50 pb-8 italic">Order History & Tracking</h3>
+        {% if orders %}
+            <div class="space-y-8">
+                {% for order in orders %}
+                <div class="order-container bg-white border border-gray-50 rounded-[28px] p-8 hover:shadow-2xl hover:border-boutique-gold/20 transition-all duration-500 group" data-order-id="{{ order.id }}">
+                    <div class="order-row cursor-pointer flex justify-between items-center" onclick="toggleOrderDetails('{{ order.id }}')">
+                        <div class="flex items-center gap-8">
+                            <div class="order-id-badge bg-gray-50 px-6 py-4 rounded-2xl border border-gray-100 group-hover:bg-boutique-gold/5 transition-colors">
+                                <span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest block mb-1">Ref</span>
+                                <span class="block font-bold text-boutique-dark text-lg">#{{ order.id }}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-playfair font-bold text-xl text-boutique-dark mb-2">
+                                    {{ order.items[0].book.title if order.items else 'Boutique Collection' }}
+                                    {% if order.items|length > 1 %} <span class="text-boutique-gold">& {{ order.items|length - 1 }} others</span>{% endif %}
+                                </h4>
+                                <span class="block text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">{{ order.created_at.strftime('%b %d, %Y') if order.created_at else '' }}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-12">
+                            <div class="text-right">
+                                <span class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Impact</span>
+                                <span class="font-bold text-boutique-dark text-lg">₹{{ "%.2f"|format(order.total_amount) }}</span>
+                            </div>
+                            <span class="order-status px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest status-{{ order.status|lower }}">{{ order.status }}</span>
+                            <i class="icon icon-chevron-down text-gray-300 group-hover:text-boutique-gold transition-all duration-300" id="chevron-{{ order.id }}"></i>
+                        </div>
+                    </div>
+
+                    <!-- Expandable Details -->
+                    <div class="order-details hidden pt-10 mt-8 border-t border-gray-50 animate-in fade-in slide-in-from-top-2 duration-500" id="details-{{ order.id }}">
+                        <!-- High-Fidelity Amazon Style Progress Tracker -->
+                        {% set p_step = 1 if order.status == 'Processing' else (2 if order.status == 'Shipped' else (3 if order.status == 'Delivered' else 0)) %}
+                        <div class="mt-8 mb-10 relative max-w-4xl mx-auto px-4">
+                            <!-- Background track line -->
+                            <div class="absolute z-0" style="top: 15px; left: 12.5%; right: 12.5%; height: 2px; background: #e5e7eb;"></div>
+                            
+                            <!-- Dynamic Progress line -->
+                            <div class="absolute z-0 transition-all duration-1000 ease-out" style="top: 15px; left: 12.5%; height: 2px; background: linear-gradient(90deg, #22c55e, #16a34a); width: {{ (p_step / 3) * 75 }}%;"></div>
+                            
+                            <div class="flex justify-between relative z-10">
+                                <!-- Step 0: Ordered -->
+                                <div class="flex flex-col items-center w-1/4 transition-all duration-300">
+                                    <div class="w-8 h-8 rounded-full border-4 border-white flex items-center justify-center shadow-sm mb-2 relative z-10" style="background: #22c55e; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                        <i class="icon icon-check" style="font-size: 10px;"></i>
+                                    </div>
+                                    <span class="text-[9px] font-bold uppercase tracking-widest block mt-1" style="color: #16a34a;">Ordered</span>
+                                </div>
+                                
+                                <!-- Step 1: Validated -->
+                                <div class="flex flex-col items-center w-1/4 transition-all duration-300">
+                                    <div class="w-8 h-8 rounded-full border-4 border-white flex items-center justify-center shadow-sm mb-2 relative z-10 transition-colors duration-500" style="background: {{ '#22c55e' if p_step >= 1 else '#f3f4f6' }}; color: {{ '#ffffff' if p_step >= 1 else '#d1d5db' }}; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                        {% if p_step > 1 %}
+                                            <i class="icon icon-check" style="font-size: 10px;"></i>
+                                        {% else %}
+                                            <i class="icon icon-clipboard" style="font-size: 10px; opacity: {{ '1' if p_step == 1 else '0.5' }}"></i>
+                                        {% endif %}
+                                    </div>
+                                    <span class="text-[9px] font-bold uppercase tracking-widest block mt-1" style="color: {{ '#16a34a' if p_step >= 1 else '#9ca3af' }};">Validated</span>
+                                </div>
+
+                                <!-- Step 2: Shipped -->
+                                <div class="flex flex-col items-center w-1/4 transition-all duration-300">
+                                    <div class="w-8 h-8 rounded-full border-4 border-white flex items-center justify-center shadow-sm mb-2 relative z-10 transition-colors duration-500" style="background: {{ '#22c55e' if p_step >= 2 else '#f3f4f6' }}; color: {{ '#ffffff' if p_step >= 2 else '#d1d5db' }}; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                        {% if p_step > 2 %}
+                                            <i class="icon icon-check" style="font-size: 10px;"></i>
+                                        {% else %}
+                                            <i class="icon icon-truck" style="font-size: 10px; opacity: {{ '1' if p_step == 2 else '0.5' }}"></i>
+                                        {% endif %}
+                                    </div>
+                                    <span class="text-[9px] font-bold uppercase tracking-widest block mt-1" style="color: {{ '#16a34a' if p_step >= 2 else '#9ca3af' }};">Shipped</span>
+                                </div>
+
+                                <!-- Step 3: Delivered -->
+                                <div class="flex flex-col items-center w-1/4 transition-all duration-300">
+                                    <div class="w-8 h-8 rounded-full border-4 border-white flex items-center justify-center shadow-sm mb-2 relative z-10 transition-colors duration-500" style="background: {{ '#22c55e' if p_step >= 3 else '#f3f4f6' }}; color: {{ '#ffffff' if p_step >= 3 else '#d1d5db' }}; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                        {% if p_step >= 3 %}
+                                            <i class="icon icon-check" style="font-size: 10px;"></i>
+                                        {% else %}
+                                            <i class="icon icon-home" style="font-size: 10px; opacity: 0.5;"></i>
+                                        {% endif %}
+                                    </div>
+                                    <span class="text-[9px] font-bold uppercase tracking-widest block mt-1" style="color: {{ '#16a34a' if p_step >= 3 else '#9ca3af' }};">Delivered</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-10">
+                            <div>
+                                <h5 class="text-[10px] font-bold text-boutique-gold uppercase tracking-widest mb-4">Destination Registry</h5>
+                                <p class="text-[11px] text-gray-500 leading-relaxed font-medium capitalize">{{ order.shipping_address or current_user.shipping_address }}</p>
+                            </div>
+                            <div>
+                                <h5 class="text-[10px] font-bold text-boutique-gold uppercase tracking-widest mb-4">Acquisition Method</h5>
+                                <div class="flex items-center gap-3">
+                                    <i class="icon icon-credit-card text-boutique-dark"></i>
+                                    <span class="text-[11px] font-bold text-gray-700">Settled via {{ order.payment_method or 'Boutique Credit' }}</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="text-[10px] font-bold text-boutique-gold uppercase tracking-widest mb-4">Manifested On</h5>
+                                <p class="text-[11px] font-bold text-green-600">Expected Arrival: {{ (order.created_at + timedelta(days=5)).strftime('%B %d') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="flex flex-col items-center justify-center py-24 text-center">
+                <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-8 border border-gray-100">
+                    <i class="icon icon-layers text-4xl text-gray-200"></i>
+                </div>
+                <h4 class="font-playfair text-2xl font-bold text-boutique-dark mb-4 italic">The Ledger is Empty</h4>
+                <p class="text-gray-400 font-inter text-sm mb-12 max-w-sm">Selected masterpieces will appear in your acquisition history once verified.</p>
+                <a href="/" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-12 py-5 rounded-2xl hover:bg-boutique-gold transition-all shadow-xl">Browse Collection</a>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- VIP Status Indicator (Persistent across partials) -->
+    <div class="mt-16 pt-12 border-t border-gray-50 bg-gray-50/30 -mx-12 -mb-12 p-12">
+        <div class="flex justify-between items-end mb-4">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-boutique-gold">Membership Evolution</span>
+            <span class="text-[9px] font-inter text-gray-400 font-bold uppercase tracking-widest">Next Status: {{ 'Silver Member' if current_user.vip_points < 500 else ('Gold Scholar' if current_user.vip_points < 2000 else 'Diamond Curator') }}</span>
+        </div>
+        <div class="h-1.5 w-full bg-white rounded-full overflow-hidden mb-6 border border-gray-100">
+            {% set points = current_user.vip_points or 0 %}
+            {% set next_tier_points = 500 if points < 500 else (2000 if points < 2000 else (5000 if points < 5000 else points)) %}
+            {% set pct = (points / next_tier_points * 100) if next_tier_points > points else 100 %}
+            <div class="h-full bg-boutique-gold rounded-full shadow-[0_0_15px_rgba(212,175,55,0.4)]" style="width: {{ pct }}%"></div>
+        </div>
+        <p class="text-[10px] text-gray-400 font-inter leading-relaxed italic">
+            Acquire masterpieces to ascend the ranks. You currently hold <span class="text-boutique-dark font-bold">{{ current_user.vip_points }} credits</span> of literary merit.
+        </p>
+    </div>
+</div>

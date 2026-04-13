@@ -1,0 +1,16 @@
+{% extends "index.html" %}
+<!-- Booksaw Boutique Template: 404.html Provide structural layout and dynamic variables via Jinja. -->
+{% block content %}
+<section class="py-24 bg-boutique-light min-h-[60vh] flex items-center justify-center">
+    <div class="container mx-auto px-6 text-center">
+        <h1 class="font-playfair text-9xl font-bold text-boutique-gold/20 mb-4">404</h1>
+        <h2 class="font-playfair text-4xl font-bold text-boutique-dark mb-6 italic">Page Not Found</h2>
+        <p class="font-inter text-gray-400 text-lg mb-12 max-w-md mx-auto">
+            The literary masterpiece you're looking for seems to have vanished from our collection.
+        </p>
+        <a href="{{ url_for('index') }}" class="bg-boutique-dark hover:bg-boutique-gold text-white font-inter font-bold uppercase tracking-widest text-xs px-10 py-4 rounded-full transition-all duration-300 shadow-xl inline-block">
+            Return to Homepage
+        </a>
+    </div>
+</section>
+{% endblock %}

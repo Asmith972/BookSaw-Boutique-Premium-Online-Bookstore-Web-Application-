@@ -1,0 +1,41 @@
+<!-- Booksaw Boutique Template: book_grid.html Provide structural layout and dynamic variables via Jinja. -->
+{% if books %}
+    {% for book in books %}
+    <div class="bg-[#fcfcfc] border border-gray-100 p-6 rounded-2xl hover:bg-white hover:shadow-2xl transition-all duration-500 h-full flex flex-col group animate-fade-in">
+        <div class="relative mb-6 overflow-hidden rounded-xl aspect-[3/4] bg-white">
+            <img src="{{ url_for('static', filename=book.image_path) }}" alt="{{ book.title }}" 
+                class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110">
+            
+            <div class="absolute inset-0 bg-boutique-dark/60 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col items-center justify-center p-4">
+                <form action="{{ url_for('add_to_cart', book_id=book.id) }}" method="POST" class="w-full mb-2">
+                    <button type="submit" class="w-full bg-boutique-gold text-white font-inter font-bold uppercase tracking-widest text-[10px] md:text-xs py-3 rounded-md hover:bg-white hover:text-boutique-dark transition-all">
+                        Buy Now
+                    </button>
+                </form>
+                <a href="{{ url_for('book_detail', book_id=book.id) }}" class="w-full bg-white/20 text-white font-inter font-bold uppercase tracking-widest text-[10px] md:text-xs py-3 rounded-md hover:bg-white hover:text-boutique-dark transition-all border border-white/30 text-center">
+                    More Details
+                </a>
+                <button type="button" 
+                        class="wishlist-toggle absolute top-2 right-2 {% if book.id in user_wishlist_ids %}text-red-500{% else %}text-white{% endif %} hover:text-red-500 text-xl drop-shadow-md transition-colors" 
+                        data-book-id="{{ book.id }}">
+                    <i class="{% if book.id in user_wishlist_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+                </button>
+            </div>
+        </div>
+
+        <h4 class="font-playfair text-lg font-bold text-boutique-dark mb-1 line-clamp-1">{{ book.title }}</h4>
+        <p class="text-gray-400 text-xs font-inter mb-4 line-clamp-1">{{ book.author }}</p>
+        
+        <div class="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
+            <span class="font-inter font-bold text-lg text-boutique-dark">₹{{ "%.2f"|format(book.price) }}</span>
+            <span class="text-[10px] md:text-xs uppercase tracking-widest text-boutique-gold font-bold">{{ book.category }}</span>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="col-span-full py-20 text-center">
+        <i class="icon icon-search text-6xl text-gray-100 mb-6 block"></i>
+        <p class="font-playfair text-2xl text-gray-400 italic">No literary works match your inquiry.</p>
+        <a href="/search" class="mt-8 inline-block text-boutique-gold font-bold uppercase tracking-widest text-[10px] border-b border-boutique-gold/30 hover:border-boutique-gold transition-all pb-1 reset-filter-ajax">Reset Filters</a>
+    </div>
+{% endif %}

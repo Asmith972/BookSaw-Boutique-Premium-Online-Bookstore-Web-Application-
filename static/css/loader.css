@@ -1,0 +1,337 @@
+/* Premium Booksaw Loader - Concept 2: Flipping Masterpiece */
+#preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #F9F7F2; /* Boutique Light */
+    z-index: 999999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1s;
+}
+
+#preloader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#preloader.stacking-mode {
+    pointer-events: none;
+}
+
+/* 3D Book Animation */
+.book-wrapper {
+    perspective: 1000px;
+}
+
+.book {
+    width: 120px;
+    height: 160px;
+    position: relative;
+    transform-style: preserve-3d;
+    background: #1A1A1A; /* Boutique Dark for cover */
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: 0 30px 60px -10px rgba(0,0,0,0.2), 
+                0 0 20px rgba(209, 45, 51, 0.05); /* Faint Deadpool Red */
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Page Flip Physics - Scanning Line */
+.scan-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent, rgba(212, 175, 55, 0.8), transparent);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.5);
+    z-index: 5;
+    opacity: 0.6;
+    animation: scan-line 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes scan-line {
+    0% { left: 5px; }
+    100% { left: 115px; }
+}
+
+.book::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, rgba(212, 175, 55, 0.3) 0%, transparent 5%);
+    left: 0;
+}
+
+/* Page flipping simulation */
+.book-page {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    right: 5px;
+    width: 110px;
+    background: #fff;
+    border-radius: 2px 8px 8px 2px;
+    transform-origin: left center;
+    animation: flip 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    box-shadow: inset 3px 0 10px rgba(0,0,0,0.05);
+}
+
+.book-page:nth-child(1) { animation-delay: 0s; }
+.book-page:nth-child(2) { animation-delay: 0.2s; }
+.book-page:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes flip {
+    0% {
+        transform: rotateY(0deg);
+        background: #fff;
+    }
+    40% {
+        background: #fdfdfd;
+    }
+    100% {
+        transform: rotateY(-170deg);
+        background: #e0e0e0;
+        opacity: 0;
+    }
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow: 0 30px 60px -10px rgba(0,0,0,0.3), 0 0 20px rgba(209, 45, 51, 0.1);
+    }
+    50% {
+        box-shadow: 0 40px 70px -10px rgba(0,0,0,0.4), 0 0 50px rgba(209, 45, 51, 0.4);
+    }
+}
+
+/* Magic Dust */
+.magic-dust {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #D4AF37;
+    border-radius: 50%;
+    filter: blur(1px);
+    opacity: 0;
+    animation: floatUp 3s ease-in-out infinite;
+    box-shadow: 0 0 10px 2px rgba(212, 175, 55, 0.5);
+}
+
+.pd-1 { left: 40%; bottom: 30%; animation-delay: 0.1s; }
+.pd-2 { left: 60%; bottom: 25%; animation-delay: 1.2s; animation-duration: 4s; width: 6px; height: 6px;}
+.pd-3 { left: 45%; bottom: 40%; animation-delay: 0.5s; animation-duration: 3.5s; width: 3px; height: 3px;}
+.pd-4 { left: 55%; bottom: 35%; animation-delay: 2.1s; animation-duration: 2.5s; width: 5px; height: 5px;}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) scale(0.5);
+        opacity: 0;
+    }
+    50% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(-100px) scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* Optional Logo at the bottom of loader */
+.loader-logo {
+    position: absolute;
+    bottom: 15%;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: #1A1A1A;
+    opacity: 0.6;
+}
+
+/* 4th Wall Deadpool Bubble (Comic Upgrade) */
+.deadpool-bubble {
+    position: absolute;
+    left: 60%;
+    bottom: 60%;
+    max-width: 280px;
+    background: #ffffff;
+    color: #1A1A1A;
+    font-family: 'Bangers', cursive;
+    font-weight: 400;
+    font-size: 1.2rem;
+    padding: 20px 28px;
+    border-radius: 20px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.15);
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 1000000;
+    border: 3px solid #000000; /* Comic Outline */
+}
+
+/* Bubble Tail */
+.deadpool-bubble::before {
+    content: '';
+    position: absolute;
+    left: -15px;
+    bottom: 20px;
+    width: 20px;
+    height: 20px;
+    background: #ffffff;
+    border-left: 3px solid #000000;
+    border-bottom: 3px solid #000000;
+    transform: rotate(45deg);
+    z-index: -1;
+}
+
+.deadpool-bubble.show {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.deadpool-bubble::after {
+    content: '';
+    position: absolute;
+    left: -12px;
+    bottom: -2px;
+    border-width: 15px 15px 0 0;
+    border-style: solid;
+    border-color: #ffffff transparent transparent transparent;
+    filter: drop-shadow(0 5px 5px rgba(0,0,0,0.05));
+}
+
+/* Level 3: Meltdown Styling */
+.deadpool-bubble.level-3-meltdown {
+    background: #ff3333 !important;
+    color: white !important;
+    border-color: #cc0000 !important;
+    box-shadow: 0 15px 45px rgba(255, 51, 51, 0.4) !important;
+}
+.deadpool-bubble.level-3-meltdown::after {
+    border-color: #ff3333 transparent transparent transparent !important;
+}
+
+/* The 5-Second Highjack Glitch */
+.icon-glitch {
+    animation: icon-flicker-vibrate 0.5s linear infinite;
+}
+
+@keyframes icon-flicker-vibrate {
+    0%, 100% { transform: rotate(0deg) scale(1); filter: contrast(1); }
+    20% { transform: rotate(5deg) scale(1.05); filter: contrast(1.5) brightness(1.2); }
+    40% { transform: rotate(-5deg) scale(0.95); filter: contrast(2) hue-rotate(90deg); }
+    60% { transform: rotate(3deg) scale(1.02); filter: contrast(1.2); }
+    80% { transform: rotate(-3deg) scale(0.98); filter: contrast(1.8) brightness(0.8); }
+}
+
+/* 99% Trap Progress Bar */
+#progress-trap-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(0,0,0,0.05);
+    z-index: 1000001;
+}
+
+#progress-trap {
+    height: 100%;
+    width: 0%;
+    background: #D12D33; /* Deadpool Red */
+    box-shadow: 0 0 10px rgba(209, 45, 51, 0.5);
+    transition: width 2s cubic-bezier(0.1, 0.8, 0.1, 1);
+}
+
+/* --- THE ELITE ENTRY EXPERIENCE --- */
+
+/* Weighted Exit Animation */
+#preloader.premium-exit {
+    opacity: 0 !important;
+    filter: blur(15px);
+    transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), 
+                filter 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+/* Cinematic Shimmer Sweep (Lens Flare) */
+.shimmer-sweep {
+    position: absolute;
+    inset: 0;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 45%,
+        rgba(255, 255, 255, 0.6) 50%,
+        rgba(255, 255, 255, 0) 55%
+    );
+    z-index: 1000002;
+    transform: translateX(-100%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.shimmer-active {
+    opacity: 1;
+    animation: sweep-shimmer 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes sweep-shimmer {
+    0% { transform: translateX(-100%); opacity: 0; }
+    30% { opacity: 0.8; }
+    100% { transform: translateX(50%); opacity: 0; }
+}
+
+/* Staggered Content Entrance */
+.entrance-stagger {
+    opacity: 0;
+    transform: translateY(30px);
+    will-change: transform, opacity;
+    transition: opacity 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.entrance-active {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+/* Navbar specific slide-down */
+.nav-stagger {
+    opacity: 0;
+    transform: translateY(-20px);
+    will-change: transform, opacity;
+    transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nav-active {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+/* Exit: Slam Shut Animation */
+.book.closing {
+    animation: book-slam-shut 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards !important;
+}
+
+@keyframes book-slam-shut {
+    0% { transform: scale(1); opacity: 1; }
+    30% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+.book.closing .book-page {
+    animation: page-shut 0.3s ease-in forwards !important;
+}
+
+@keyframes page-shut {
+    100% { transform: rotateY(0deg); opacity: 0; }
+}

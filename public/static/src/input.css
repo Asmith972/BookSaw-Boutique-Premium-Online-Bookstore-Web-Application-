@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .glass-header {
+    @apply sticky top-0 z-[1050] bg-white/70 backdrop-blur-md border-b border-white/20 transition-all duration-300 h-20 flex items-center;
+  }
+  
+  .header-grid {
+    @apply grid grid-cols-3 items-center w-full px-6;
+  }
+  
+  .boutique-card {
+    @apply relative overflow-hidden bg-white rounded-xl shadow-sm transition-all duration-500 hover:shadow-xl hover:-translate-y-2;
+  }
+  
+  .btn-boutique {
+    @apply inline-flex items-center px-6 py-3 border border-boutique-gold text-boutique-gold font-medium rounded-full hover:bg-boutique-gold hover:text-white transition-all duration-300;
+  }
+}

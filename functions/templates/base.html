@@ -1,0 +1,680 @@
+<!-- Booksaw Boutique Template: base.html Provide structural layout and dynamic variables via Jinja. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}BookSaw Boutique - Curated Literature{% endblock %}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Premium Typography & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Bangers&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Essential Styles -->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='icomoon/icomoon.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/vendor.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='dist/output.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/loader.css') }}">
+    
+    <style>
+        :root {
+            --boutique-gold: #D4AF37;
+            --boutique-gold-luminous: #FFD700;
+            --boutique-dark: #1A1A1A;
+            --boutique-light: #F9F7F2;
+        }
+        .glass-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-header.header-scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .header-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            transition: padding 0.4s ease;
+        }
+        .glass-header.header-scrolled .header-grid {
+            padding: 1rem 2rem;
+        }
+        .user-profile-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--boutique-dark);
+            transition: color 0.3s ease;
+        }
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            background: var(--boutique-gold);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+        }
+
+        /* --- V2 Micro-Animations System --- */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                        transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+            will-change: opacity, transform;
+        }
+        .animate-on-scroll.animate-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Delay Utilities */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-400 { transition-delay: 400ms; }
+
+        /* Search Results Refinement */
+        #live-search-results {
+            box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.25);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 20px;
+        }
+
+        #loader-deadpool-quote {
+            position: absolute;
+            bottom: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Bangers', cursive;
+            font-size: 2rem;
+            color: #D12D33;
+            text-shadow: 2px 2px 0px #fff, -2px -2px 0px #fff, 2px -2px 0px #fff, -2px 2px 0px #fff;
+            text-align: center;
+            width: 80%;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        #loader-deadpool-quote.show {
+            opacity: 1;
+        }
+
+        /* Search Enhancement UI */
+        .search-highlight {
+            color: #D12D33 !important;
+            font-weight: bold;
+        }
+        
+        .search-dropdown-entry {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            pointer-events: none;
+            display: flex !important;
+        }
+        
+        .search-dropdown-active {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+            pointer-events: auto !important;
+        }
+
+        .search-dropdown-entry.hidden {
+            display: none !important;
+        }
+
+        /* Custom Thin Scrollbar for Search */
+        .scrollbar-search::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scrollbar-search::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scrollbar-search::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        .scrollbar-search::-webkit-scrollbar-thumb:hover {
+            background: var(--boutique-gold);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-white font-inter text-boutique-dark transition-colors duration-500">
+    <script>
+        // Instant Bypass for the "Double Preloader" Bug
+        (function() {
+            if (sessionStorage.getItem('easterEggDone') === 'true') {
+                document.write('<style>#preloader { display: none !important; }</style>');
+                sessionStorage.removeItem('easterEggDone');
+            }
+        })();
+    </script>
+    <!-- Premium Loader (Concept 2: Flipping Masterpiece) -->
+    <div id="preloader" class="hidden">
+        <div class="shimmer-sweep"></div>
+        <!-- Magic Dust Particles -->
+        <div class="magic-dust pd-1"></div>
+        <div class="magic-dust pd-2"></div>
+        <div class="magic-dust pd-3"></div>
+        <div class="magic-dust pd-4"></div>
+        
+        <div class="book-wrapper relative">
+            <div id="loader-speech-bubble" class="deadpool-bubble"></div>
+            <div class="book" id="anim-book-core">
+                <div class="scan-bar"></div>
+                <!-- Book Title -->
+                <div class="absolute inset-0 flex items-center justify-center z-10 opacity-40">
+                    <span class="text-white font-playfair font-bold tracking-[0.2em] uppercase text-xs" style="writing-mode: vertical-rl;">Booksaw</span>
+                </div>
+
+                <!-- Pages -->
+                <div class="book-page"></div>
+                <div class="book-page"></div>
+                <div class="book-page"></div>
+            </div>
+        </div>
+        <div id="loader-deadpool-quote"></div>
+        <div class="loader-logo font-playfair">Booksaw</div>
+        
+        <!-- 99% Trap Progress Bar -->
+        <div id="progress-trap-container">
+            <div id="progress-trap"></div>
+        </div>
+    </div>
+
+    <script>
+    // --- Global Deadpool Takeover & Loader System (Wade Wilson is watching) ---
+    window.DEADPOOL_TAKEOVER = (function() {
+        const stealthQuotes = [
+            "Is it just me, or did the dev write this code in Crayon?",
+            "I'm not loading. I'm just waiting for the dev to finish his nap.",
+            "Maximum Effort... was clearly NOT used on this backend logic.",
+            "Wait, did the dev leave the stove on? Based on this CSS, probably.",
+            "I’ve seen cleaner code in a bowl of alphabet soup. This is embarrassing.",
+            "Don't blink. You might miss the dev actually fixing a bug. (Just kidding).",
+            "I’m actually just a script, but even I can tell the dev is Googling 'how to code' right now.",
+            "I hope you like this spinning icon. The dev spent three hours on it and forgot the actual site.",
+            "Error 404: Developer’s talent not found. Please reboot the programmer.",
+            "Does this spandex make my butt look big? Don't answer that, just fix the API, Wade!",
+            "I’d help you, but I’m busy counting all the memory leaks in this logo.",
+            "You have exactly 12 seconds left to pray the dev didn't use ChatGPT for the whole site.",
+            "Hush now. The grown-up is talking... and by talking, I mean waiting for this spaghetti code to compile.",
+            "I’ve seen faster snails on salt-covered treadmills. Get it together, Dev!",
+            "This isn't a glitch, it's just the dev's unique way of saying 'I have no idea what I'm doing'.",
+            "Ooh, a spinning circle! So modern. So 'I can't figure out async functions'.",
+            "If you can read this, tell the dev his variable names are trash.",
+            "I’m not 'lagging,' the dev just forgot to optimize the images. Again.",
+            "Wait for it... wait for it... the dev is currently crying over a missing semicolon.",
+            "Is this a website or a library? Either way, the dev is clearly overdue for a logic check.",
+            "I'm thinking of a number between 1 and 10. It's the number of brain cells the dev used today.",
+            "This loading animation cost a lot of money. Or at least, that's what the dev told his boss.",
+            "Breaking news: Developer expects site to work on the first try. More comedy at 11.",
+            "Chimichanga break! The dev is busy fighting a merge conflict. We'll be here a while.",
+            "Fine, I'll let you go now. I’m going to go rewrite this script myself. Kissy face!",
+            "Oh great, another bug. My dev is basically a professional entomologist at this point.",
+            "Wait for it... the dev is currently copy-pasting a fix from a 10-year-old thread."
+        ];
+
+        let activeTimers = [];
+        let isHighjacked = false;
+
+        return {
+            trigger: function() {
+                if (isHighjacked) return;
+                const loader = document.getElementById('preloader');
+                const quoteBox = document.getElementById('loader-deadpool-quote');
+                const book = document.getElementById('anim-book-core');
+                const progressBar = document.getElementById('progress-trap');
+
+                if (!loader) return;
+
+                console.log("Global Takeover: Deadpool has entered the lobby.");
+                isHighjacked = true;
+                
+                // FORCE IMMEDIATE VISIBILITY
+                loader.classList.remove('hidden', 'premium-exit');
+                loader.style.display = 'flex';
+                loader.style.opacity = '1';
+                loader.style.visibility = 'visible';
+                loader.classList.add('stacking-mode');
+                if (book) book.classList.remove('closing');
+
+                // 1. Initial State: Standard Loader (0-5s)
+                if (progressBar) {
+                    progressBar.style.transition = 'width 15s cubic-bezier(0.1, 0.8, 0.1, 1)';
+                    progressBar.style.width = '99%';
+                }
+
+                // 2. The Reveal (at 5s)
+                activeTimers.push(setTimeout(() => {
+                    console.log("Global Takeover: Triggering glitch and roast.");
+                    if (book) {
+                        book.classList.add('icon-glitch');
+                        setTimeout(() => book.classList.remove('icon-glitch'), 500);
+                    }
+
+                    if (quoteBox) {
+                        const randomQuote = stealthQuotes[Math.floor(Math.random() * stealthQuotes.length)];
+                        quoteBox.textContent = randomQuote;
+                        quoteBox.classList.add('show');
+                    }
+                }, 5000));
+            },
+            reset: function() {
+                isHighjacked = false;
+                activeTimers.forEach(t => clearTimeout(t));
+                activeTimers = [];
+                const quoteBox = document.getElementById('loader-deadpool-quote');
+                if (quoteBox) {
+                    quoteBox.classList.remove('show');
+                    quoteBox.textContent = '';
+                }
+                const book = document.getElementById('anim-book-core');
+                if (book) book.classList.remove('icon-glitch');
+                const progressBar = document.getElementById('progress-trap');
+                if (progressBar) {
+                    progressBar.style.width = '0%';
+                    progressBar.style.transition = 'none';
+                }
+            }
+        };
+    })();
+
+    (function() {
+        const loader = document.getElementById('preloader');
+        const startTime = Date.now();
+        const MIN_LOAD_TIME = 1500; // 1.5 seconds
+        let safetyTimer = null;
+
+        const launchEliteEntry = () => {
+            if (safetyTimer) clearTimeout(safetyTimer);
+            const elapsed = Date.now() - startTime;
+            const remaining = Math.max(0, MIN_LOAD_TIME - elapsed);
+
+            setTimeout(() => {
+                const book = document.getElementById('anim-book-core');
+                const nav = document.querySelector('.glass-header');
+                const strobeElements = document.querySelectorAll('.entrance-stagger');
+                const shimmer = document.querySelector('.shimmer-sweep');
+
+                if (book) book.classList.add('closing');
+                loader.classList.add('premium-exit');
+                if (shimmer) shimmer.classList.add('shimmer-active');
+
+                setTimeout(() => {
+                    if (nav) nav.classList.add('nav-active');
+                }, 200);
+
+                setTimeout(() => {
+                    strobeElements.forEach(el => el.classList.add('entrance-active'));
+                }, 400);
+
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                    loader.style.display = 'none';
+                    if (book) book.classList.remove('closing');
+                    window.DEADPOOL_TAKEOVER.reset();
+                }, 1200);
+            }, remaining);
+        };
+        
+        if (document.readyState !== 'complete') {
+            loader.classList.remove('hidden');
+            loader.style.display = 'flex';
+            loader.style.opacity = '1';
+            loader.style.visibility = 'visible';
+            // Global 5s Trigger
+            safetyTimer = setTimeout(window.DEADPOOL_TAKEOVER.trigger, 5000);
+        }
+
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (!link || !link.href) return;
+            
+            const isInternal = link.href.startsWith(window.location.origin);
+            const isNoLoader = link.classList.contains('genre-filter') || 
+                               link.classList.contains('dashboard-tab') ||
+                               link.id === 'main-logo-link' || 
+                               link.closest('#aiHelpDesk') ||
+                               link.getAttribute('target') === '_blank';
+            
+            if (isInternal && !isNoLoader) {
+                loader.classList.remove('hidden', 'premium-exit');
+                loader.style.display = 'flex';
+                loader.style.opacity = '1';
+                loader.style.visibility = 'visible';
+                const book = document.getElementById('anim-book-core');
+                if (book) book.classList.remove('closing');
+                
+                // Global 5s Trigger for link navigations
+                if (safetyTimer) clearTimeout(safetyTimer);
+                safetyTimer = setTimeout(window.DEADPOOL_TAKEOVER.trigger, 5000);
+            }
+        });
+
+        window.addEventListener('load', launchEliteEntry);
+    })();
+    </script>
+
+    <!-- Stable Grid-Based Header -->
+    <header class="glass-header nav-stagger">
+        <div class="header-grid">
+            <!-- Col 1: Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-8 uppercase font-medium">
+                <a href="/" class="hover:text-boutique-gold transition-colors duration-300">Home</a>
+                <a href="{{ url_for('view_wishlist') }}" class="hover:text-boutique-gold transition-colors duration-300">Wishlist</a>
+                <a href="/search" class="hover:text-boutique-gold transition-colors duration-300">Explore</a>
+            </nav>
+
+            <!-- Col 2: Brand Logo -->
+            <div class="text-center">
+                <a href="/" id="main-logo-link" class="navbar-brand font-playfair text-3xl font-bold tracking-tighter uppercase text-boutique-dark inline-block transition-all active:scale-90">
+                    Booksaw
+                </a>
+            </div>
+
+            <script>
+                // --- Ghost in the Machine Easter Egg (Deadpool Highjack) ---
+                (function() {
+                    const initEasterEgg = () => {
+                        const logo = document.getElementById('main-logo-link');
+                        if (!logo) return;
+
+                        console.log("Easter Egg: System Armed. Double-click to trigger Wade.");
+
+                        let clickCount = 0;
+                        let clickTimer = null;
+
+                        logo.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            clickCount++;
+                            console.log("Easter Egg: Click observed. Count:", clickCount);
+
+                            if (clickCount === 1) {
+                                clickTimer = setTimeout(() => {
+                                    // SINGLE CLICK: Normal Fast Transition
+                                    clickCount = 0;
+                                    window.DEADPOOL_TAKEOVER.reset();
+                                    
+                                    console.log("Easter Egg: Single click. Navigating home.");
+                                    const loader = document.getElementById('preloader');
+                                    if (loader) {
+                                        loader.classList.remove('hidden');
+                                        loader.style.display = 'flex';
+                                        loader.style.opacity = '1';
+                                        loader.style.visibility = 'visible';
+                                    }
+                                    window.location.href = '/';
+                                }, 500); 
+                            } else if (clickCount === 2) {
+                                // DOUBLE CLICK: Trigger the Global Takeover immediately
+                                clearTimeout(clickTimer);
+                                clickCount = 0;
+                                window.DEADPOOL_TAKEOVER.reset();
+
+                                console.log("Easter Egg: SUCCESS. Wade Wilson is highjacking the connection...");
+                                window.DEADPOOL_TAKEOVER.trigger();
+                                
+                                // Specific for Easter Egg: Ensure we eventually redirect
+                                setTimeout(() => {
+                                    const loader = document.getElementById('preloader');
+                                    if (loader) loader.classList.add('premium-exit');
+                                    setTimeout(() => window.location.href = '/', 1200);
+                                }, 15000);
+                            }
+                        });
+                    };
+
+                    initEasterEgg();
+                })();
+            </script>
+
+            <!-- Col 3: Search, Cart, & Profile -->
+            <div class="flex items-center justify-end space-x-6">
+                <!-- Integrated Search Bar -->
+                <div class="relative group hidden lg:block z-[9999]">
+                    <form action="{{ url_for('search') }}" method="get" class="flex items-center bg-gray-100/50 rounded-full px-4 py-2 hover:bg-white transition-all duration-300 border border-transparent focus-within:border-boutique-gold/30">
+                        <i class="icon icon-search text-gray-400"></i>
+                        <input type="text" name="q" placeholder="Explore titles..." autocomplete="off"
+                            class="bg-transparent border-none focus:ring-0 text-xs w-32 focus:w-64 transition-all duration-500 ml-2 search-input">
+                    </form>
+                    
+                    <!-- Dropdown Results (Premium Animation Entry) -->
+                    <div id="live-search-results" class="absolute top-[calc(100%+1rem)] right-0 w-[450px] bg-white shadow-[0_40px_100px_rgba(0,0,0,0.2)] rounded-3xl hidden search-dropdown-entry z-[99999] flex-col border border-gray-100/50 scrollbar-search" style="max-height: 400px; overflow-y: auto !important; pointer-events: auto; -webkit-overflow-scrolling: touch;"></div>
+                </div>
+
+                <!-- Dynamic User State -->
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('profile') }}" class="user-profile-nav group">
+                        <span class="user-name-nav hidden md:inline text-xs font-bold uppercase tracking-widest">{{ current_user.username }}</span>
+                        <div class="avatar-circle">
+                            {{ current_user.username[0] | upper }}
+                        </div>
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="hover:text-boutique-gold flex items-center transition-colors">
+                        <i class="icon icon-user text-lg"></i>
+                    </a>
+                    {% endif %}
+
+                    <!-- Cart Toggle -->
+                    <button class="cart-toggle-trigger relative hover:text-boutique-gold transition-colors duration-300 flex items-center group">
+                        <i class="icon icon-clipboard text-xl"></i>
+                        <span id="cartCountBadge" class="absolute -top-2 -right-2 bg-boutique-gold text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center animate-pulse group-hover:animate-none">
+                            {{ cart_count or 0 }}
+                        </span>
+                    </button>
+
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Entrance Wrapper -->
+    <div id="main-content-entrance" class="entrance-stagger">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Global Cart Drawer -->
+    <div id="cartDrawer" class="fixed inset-0 hidden" style="z-index: 9999 !important;">
+        <div id="cartBackdrop" class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-500 opacity-0"></div>
+        <div id="cartPanel" class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transition-transform duration-500 translate-x-full flex flex-col">
+            <div class="px-8 py-6 border-b flex items-center justify-between bg-white">
+                <h2 class="font-playfair text-2xl font-bold text-boutique-dark italic">Boutique Bag</h2>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-boutique-gold transition-colors">
+                    <i class="icon icon-close text-2xl"></i>
+                </button>
+            </div>
+            <div id="miniCartItems" class="flex-grow overflow-y-auto px-8 py-6 space-y-6">
+                <!-- Items injected by JS -->
+            </div>
+            <div class="p-8 border-t bg-boutique-light/50">
+                <div class="flex justify-between items-end mb-6">
+                    <span class="font-inter text-gray-500 uppercase tracking-widest text-xs">Subtotal</span>
+                    <span id="miniCartTotal" class="font-playfair text-3xl font-bold text-boutique-dark">₹ 0.00</span>
+                </div>
+                <div class="space-y-3">
+                    <a href="{{ url_for('checkout') }}" id="checkoutBtn" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-12 py-5 rounded-xl hover:bg-boutique-gold transition-all shadow-xl w-full flex justify-center items-center">Proceed to Checkout</a>
+                    <a href="{{ url_for('view_cart') }}" class="block text-center text-xs text-gray-400 hover:text-boutique-gold uppercase tracking-widest font-semibold transition-colors">View Detailed Cart</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div id="quickViewModal" class="fixed inset-0 hidden flex items-center justify-center p-4" style="z-index: 9999 !important;">
+        <div id="qvBackdrop" class="absolute inset-0 bg-boutique-dark/60 backdrop-blur-md transition-opacity duration-500 opacity-0"></div>
+        <div id="qvPanel" class="relative bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden transition-all duration-500 scale-90 opacity-0 flex flex-col md:flex-row">
+            <button onclick="closeQuickView()" class="absolute top-4 right-4 z-10 bg-white/80 backdrop-blur p-2 rounded-full hover:bg-boutique-gold hover:text-white transition-all shadow-sm">
+                <i class="icon icon-close text-xl"></i>
+            </button>
+            <div class="w-full md:w-1/2 bg-gray-100">
+                <img src="" class="qv-img w-full h-full object-cover">
+            </div>
+            <div class="w-full md:w-1/2 p-10 flex flex-col justify-center">
+                <h2 class="modal-title font-playfair text-4xl font-bold text-boutique-dark mb-2"></h2>
+                <p class="qv-author font-inter text-sm text-gray-400 mb-6"></p>
+                <h3 class="qv-price font-inter text-2xl font-bold text-boutique-dark mb-10"></h3>
+                <form action="" method="POST" class="qv-form">
+                    <button type="submit" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-12 py-5 rounded-xl hover:bg-boutique-gold transition-all shadow-xl w-full">Add to My Library</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Essential Scripts -->
+    <script src="{{ url_for('static', filename='js/jquery-1.11.0.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/plugins.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    <!-- Premium GSAP Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <script src="{{ url_for('static', filename='custom.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/loader.js') }}"></script>
+    
+    <!-- Supabase Auth Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = "{{ supabase_url }}";
+        const SUPABASE_ANON_KEY = "{{ supabase_anon_key }}";
+        
+        // --- Global Logout ---
+        window.handleLogout = async (e) => {
+            if (e) e.preventDefault();
+            console.log("Logout initiated...");
+            
+            if (window.supabaseClient) {
+                try {
+                    await window.supabaseClient.auth.signOut();
+                } catch (err) {
+                    console.error("Supabase signOut error:", err);
+                }
+            }
+            // Clear any lingering session items
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = "{{ url_for('logout') }}";
+        };
+
+        if (SUPABASE_URL && SUPABASE_URL !== "YOUR_SUPABASE_PROJECT_URL") {
+            const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            window.supabaseClient = supabaseClient;
+            
+            supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                if (event === 'SIGNED_IN' && session) {
+                    await fetch("{{ url_for('auth_sync') }}", {
+                        method: "POST",
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ access_token: session.access_token })
+                    });
+                }
+            });
+        }
+    </script>
+    
+    <script>
+        // Sticky Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('.glass-header');
+            if (header) {
+                if (window.scrollY > 50) {
+                    header.classList.add('header-scrolled');
+                } else {
+                    header.classList.remove('header-scrolled');
+                }
+            }
+        });
+
+
+    </script>
+    
+    <!-- Gemini AI Help Desk Widget -->
+    <div id="aiHelpDesk" class="fixed bottom-6 right-6 md:bottom-8 md:right-8" style="z-index: 200000;">
+        <!-- Floating Pill Button -->
+        <button id="chatBubble" class="group relative flex items-center gap-3 bg-white text-boutique-dark rounded-full px-6 py-4 shadow-[0_10px_40px_rgba(0,0,0,0.1)] hover:scale-105 active:scale-95 transition-all duration-300 border border-gray-100">
+            <i class="fa-solid fa-wand-magic-sparkles text-xl text-boutique-gold group-hover:rotate-12 transition-transform"></i>
+            <span class="font-inter font-bold text-[10px] md:text-xs uppercase tracking-widest text-boutique-dark whitespace-nowrap">Ask AI Curator</span>
+            <span class="absolute -top-1 -right-1 w-3 h-3 md:w-4 md:h-4 bg-boutique-gold rounded-full animate-ping opacity-75"></span>
+            <span class="absolute -top-1 -right-1 w-3 h-3 md:w-4 md:h-4 bg-boutique-gold rounded-full shadow-[0_0_10px_rgba(212,175,55,0.4)]"></span>
+        </button>
+
+        <!-- Chat Window (Glassmorphism) -->
+        <div id="chatWindow" class="absolute origin-bottom-right bottom-[calc(100%+1.5rem)] right-0 w-[400px] max-w-[calc(100vw-3rem)] h-[550px] max-h-[80vh] bg-white/95 backdrop-blur-2xl rounded-3xl shadow-[0_40px_100px_rgba(0,0,0,0.2)] border border-gray-100 flex flex-col hidden opacity-0 translate-y-10 transition-all duration-500 overflow-hidden" style="z-index: 10001;">
+            <!-- Header -->
+            <div class="bg-boutique-dark p-6 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-boutique-gold flex items-center justify-center">
+                        <i class="icon icon-user text-white"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-playfair text-sm font-bold italic">Boutique Concierge</h4>
+                        <span class="text-boutique-gold text-[9px] font-inter uppercase tracking-widest font-bold">Online Assistant</span>
+                    </div>
+                </div>
+                <button id="closeChat" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="icon icon-close text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chatMessages" class="flex-grow p-6 overflow-y-auto space-y-6 bg-gray-50/30 scroll-smooth">
+                <div class="flex flex-col gap-2 max-w-[85%]">
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-100">
+                        <p class="text-xs text-boutique-dark leading-relaxed font-inter">Greetings, Collector. I am the Boutique Concierge. How may I assist your literary journey today?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-6 bg-white border-t border-gray-100">
+                <form id="chatForm" class="flex items-center gap-3 bg-gray-50 rounded-2xl px-4 py-2 border border-transparent focus-within:border-boutique-gold/30 transition-all">
+                    <input type="text" id="chatInput" placeholder="Type your inquiry..." class="bg-transparent border-none focus:ring-0 text-sm flex-grow font-inter py-2 text-boutique-dark">
+                    <button type="submit" class="w-10 h-10 bg-boutique-dark text-boutique-gold rounded-xl flex items-center justify-center hover:bg-boutique-gold hover:text-white transition-all shadow-[0_5px_15px_rgba(212,175,55,0.2)]">
+                        <i class="icon icon-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
