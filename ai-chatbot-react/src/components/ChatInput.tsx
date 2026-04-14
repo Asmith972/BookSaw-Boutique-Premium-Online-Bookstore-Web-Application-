@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, Mic } from 'lucide-react';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { cn } from '../lib/utils';
+import { toast } from 'sonner';
 
 interface ChatInputProps {
   onSend: (text: string) => void;
@@ -11,12 +12,36 @@ interface ChatInputProps {
 const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
   const [text, setText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const { isListening, transcript, startListening, stopListening } = useSpeechRecognition();
+  
+  // Track previous finalized text to append interim updates non-destructively
+  const committedTextRef = useRef("");
+
+  const { isListening, startListening, stopListening } = useSpeechRecognition({
+    onResult: (resultText, isFinal) => {
+      // Create a smooth rolling text entry experience
+      const newText = committedTextRef.current 
+        ? committedTextRef.current + " " + resultText 
+        : resultText;
+        
+      setText(newText.trim());
+      
+      // If the browser finalized the sentence block, commit it
+      if (isFinal) {
+        committedTextRef.current = newText.trim();
+      }
+    },
+    onError: (err) => {
+      toast.error(err || "Microphone not supported in this browser.");
+      console.warn("Mic Error:", err);
+    }
+  });
 
   const handleSend = () => {
     if (text.trim() && !disabled) {
       onSend(text.trim());
       setText("");
+      committedTextRef.current = ""; // Reset voice memory
+      if (isListening) stopListening();
     }
   };
 
@@ -27,12 +52,12 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
     }
   };
 
-  // Sync transcript from speech
-  useEffect(() => {
-    if (transcript) {
-      setText(prev => prev + (prev ? " " : "") + transcript);
-    }
-  }, [transcript]);
+  // Sync manual typing to committed memory so voice doesn't overwrite it
+  const handleManualEdit = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newVal = e.target.value;
+    setText(newVal);
+    committedTextRef.current = newVal;
+  };
 
   // Auto-resize textarea
   useEffect(() => {
@@ -48,7 +73,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
         <textarea
           ref={textareaRef}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={handleManualEdit}
           onKeyDown={handleKeyDown}
           placeholder={isListening ? "Listening..." : "How can I help today?"}
           rows={1}

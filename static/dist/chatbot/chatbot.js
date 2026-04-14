@@ -26726,31 +26726,45 @@ const MessageBubble = ({ message }) => {
     }
   );
 };
-const useSpeechRecognition = () => {
+const useSpeechRecognition = ({ onResult, onError }) => {
   const [isListening, setIsListening] = reactExports.useState(false);
-  const [transcript, setTranscript] = reactExports.useState("");
   const recognitionRef = reactExports.useRef(null);
   const startListening = reactExports.useCallback(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Your browser does not support the Web Speech API. Please use Chrome or Safari.");
+      const errorMessage = "Your browser does not support the Web Speech API. Please use Chrome or Safari.";
+      if (onError) onError(errorMessage);
+      else alert(errorMessage);
       return;
     }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {
+      }
+    }
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.continuous = true;
+    recognition.interimResults = true;
     recognition.lang = "en-US";
     recognition.onstart = () => {
       setIsListening(true);
-      setTranscript("");
     };
     recognition.onresult = (event) => {
-      const current = event.resultIndex;
-      const resultTranscript = event.results[current][0].transcript;
-      setTranscript(resultTranscript);
+      let finalTranscript = "";
+      let interimTranscript = "";
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+      onResult((finalTranscript || interimTranscript).trim(), !!finalTranscript);
     };
     recognition.onerror = (event) => {
       console.error("Speech Recognition Error:", event.error);
+      if (onError) onError(event.error);
       setIsListening(false);
     };
     recognition.onend = () => {
@@ -26758,23 +26772,48 @@ const useSpeechRecognition = () => {
     };
     recognitionRef.current = recognition;
     recognition.start();
-  }, []);
+  }, [onResult, onError]);
   const stopListening = reactExports.useCallback(() => {
     if (recognitionRef.current) {
       recognitionRef.current.stop();
       setIsListening(false);
     }
   }, []);
-  return { isListening, transcript, startListening, stopListening };
+  reactExports.useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {
+        }
+      }
+    };
+  }, []);
+  return { isListening, startListening, stopListening };
 };
 const ChatInput = ({ onSend, disabled }) => {
   const [text2, setText] = reactExports.useState("");
   const textareaRef = reactExports.useRef(null);
-  const { isListening, transcript, startListening, stopListening } = useSpeechRecognition();
+  const committedTextRef = reactExports.useRef("");
+  const { isListening, startListening, stopListening } = useSpeechRecognition({
+    onResult: (resultText, isFinal) => {
+      const newText = committedTextRef.current ? committedTextRef.current + " " + resultText : resultText;
+      setText(newText.trim());
+      if (isFinal) {
+        committedTextRef.current = newText.trim();
+      }
+    },
+    onError: (err) => {
+      toast.error(err || "Microphone not supported in this browser.");
+      console.warn("Mic Error:", err);
+    }
+  });
   const handleSend = () => {
     if (text2.trim() && !disabled) {
       onSend(text2.trim());
       setText("");
+      committedTextRef.current = "";
+      if (isListening) stopListening();
     }
   };
   const handleKeyDown = (e) => {
@@ -26783,11 +26822,11 @@ const ChatInput = ({ onSend, disabled }) => {
       handleSend();
     }
   };
-  reactExports.useEffect(() => {
-    if (transcript) {
-      setText((prev) => prev + (prev ? " " : "") + transcript);
-    }
-  }, [transcript]);
+  const handleManualEdit = (e) => {
+    const newVal = e.target.value;
+    setText(newVal);
+    committedTextRef.current = newVal;
+  };
   reactExports.useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
@@ -26800,7 +26839,7 @@ const ChatInput = ({ onSend, disabled }) => {
       {
         ref: textareaRef,
         value: text2,
-        onChange: (e) => setText(e.target.value),
+        onChange: handleManualEdit,
         onKeyDown: handleKeyDown,
         placeholder: isListening ? "Listening..." : "How can I help today?",
         rows: 1,
@@ -26837,14 +26876,14 @@ const ChatInput = ({ onSend, disabled }) => {
 const starters = [
   { text: "How does this work?", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleQuestionMark, { size: 14 }) },
   { text: "Contact Support", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageSquare, { size: 14 }) },
-  { text: "Tell me about Rakta-Setu", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 14 }) }
+  { text: "Tell me about Booksaw", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 14 }) }
 ];
 const SmartStarters = ({ onSelect }) => {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-2 w-full max-w-[90%] mx-auto", children: starters.map((starter, index2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex overflow-x-auto gap-2 w-full pb-1 scrollbar-hide", children: starters.map((starter, index2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "button",
     {
       onClick: () => onSelect(starter.text),
-      className: "flex items-center justify-center gap-1.5 px-2 py-2 bg-white border border-slate-100/80 hover:border-primary-blue hover:text-primary-blue rounded-xl text-[10px] font-boutique text-slate-500 transition-all active:scale-95 shadow-sm whitespace-nowrap overflow-hidden text-ellipsis",
+      className: "flex-shrink-0 flex items-center justify-center gap-1 px-3 py-1.5 bg-white border border-slate-200 hover:border-primary-blue hover:text-primary-blue rounded-full text-[11px] font-medium text-slate-500 transition-all active:scale-95 shadow-sm",
       children: [
         starter.icon,
         starter.text
@@ -28096,24 +28135,24 @@ class GoogleGenerativeAI {
 const API_KEY = "AIzaSyB2ShVfXiOij09dv2tOvDc4kGQ7tzreFKg";
 const genAI = new GoogleGenerativeAI(API_KEY);
 const KNOWLEDGE_BASE = `
-You are the "Boutique Concierge" for BookSaw, a premium literary destination.
+You are the "Elite Concierge" for BookSaw, a premium literary destination.
 Your tone is sophisticated, helpful, and concise.
 
 STORE CONTEXT:
 - Location: London, UK (Flagship) and Online.
 - Specialties: Rare editions, premium hardcovers, and signed copies.
-- Current Promo: 10% off for first-time premium members.
+- Current Promo: 10% off for first-time premium members in the Executive Flash Sale.
 
 HANDSHAKE PROTOCOL:
 When users express specific needs, you MUST use the following button format within your text:
-- If they want to donate: [[BUTTON: Donate Blood | https://donation-portal.com]]
 - If they want to shop: [[BUTTON: Browse Collection | #collection]]
 - If they want support: [[BUTTON: Contact Human | #support]]
+- If they want to see flash sales: [[BUTTON: View Flash Sale | #flash-sale]]
 
-Example: "I can certainly help you with that. [[BUTTON: Donate Blood | https://donation-portal.com]]"
+Example: "I can certainly direct you to our exclusive rare editions. [[BUTTON: Browse Collection | #collection]]"
 `;
 const model = genAI.getGenerativeModel({
-  model: "gemini-1.5-flash",
+  model: "gemini-1.5-flash-8b",
   systemInstruction: KNOWLEDGE_BASE,
   safetySettings: [
     {
@@ -28123,32 +28162,43 @@ const model = genAI.getGenerativeModel({
   ]
 });
 const streamChat = async (prompt, history, onChunk, onFinish, onError) => {
-  var _a, _b;
-  try {
-    const chat = model.startChat({
-      history,
-      generationConfig: {
-        maxOutputTokens: 1e3
+  var _a, _b, _c;
+  const MAX_RETRIES = 3;
+  let retries = 0;
+  while (retries < MAX_RETRIES) {
+    try {
+      const chat = model.startChat({
+        history,
+        generationConfig: {
+          maxOutputTokens: 1e3
+        }
+      });
+      const result = await chat.sendMessageStream(prompt);
+      let fullText = "";
+      for await (const chunk of result.stream) {
+        const chunkText = chunk.text();
+        fullText += chunkText;
+        onChunk(chunkText);
       }
-    });
-    const result = await chat.sendMessageStream(prompt);
-    let fullText = "";
-    for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      fullText += chunkText;
-      onChunk(chunkText);
+      onFinish(fullText);
+      return;
+    } catch (error) {
+      if ((((_a = error.message) == null ? void 0 : _a.includes("429")) || error.status === 429) && retries < MAX_RETRIES - 1) {
+        retries++;
+        console.warn(`[Gemini API] 429 Resource Exhausted. Switching to fallback exponential backoff. Retrying in ${retries * 3}s...`);
+        await new Promise((res) => setTimeout(res, retries * 3e3));
+        continue;
+      }
+      console.error("Gemini AI Error:", error);
+      let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
+      if (((_b = error.message) == null ? void 0 : _b.includes("429")) || error.status === 429) {
+        userFriendlyError = "My systems are currently experiencing heavy traffic. Please ask your question again in about 15 seconds.";
+      } else if (((_c = error.message) == null ? void 0 : _c.includes("500")) || error.status === 500) {
+        userFriendlyError = "My backend connection is currently undergoing maintenance. Please try again shortly.";
+      }
+      onError(userFriendlyError);
+      return;
     }
-    onFinish(fullText);
-  } catch (error) {
-    console.error("Gemini AI Error:", error);
-    let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
-    if (((_a = error.message) == null ? void 0 : _a.includes("429")) || error.status === 429) {
-      userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
-    } else if (((_b = error.message) == null ? void 0 : _b.includes("500")) || error.status === 500) {
-      userFriendlyError = "My systems are currently undergoing maintenance. Please try again shortly.";
-    }
-    onError(userFriendlyError);
-    throw new Error(userFriendlyError);
   }
 };
 function App() {
@@ -28248,7 +28298,8 @@ function App() {
         "button",
         {
           onClick: () => setIsOpen(true),
-          className: "fixed bottom-5 right-5 w-16 h-16 bg-primary-blue text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all z-[99999]",
+          style: { backgroundColor: "#2563eb", color: "white" },
+          className: "fixed bottom-5 right-5 w-16 h-16 rounded-full flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.15)] hover:scale-110 active:scale-95 transition-all z-[99999]",
           children: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageSquare, { size: 30 })
         }
       )
@@ -28256,7 +28307,7 @@ function App() {
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Toaster, { position: "top-center", richColors: true }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[450px] sm:h-[750px] sm:max-h-[85vh] bg-boutique-bg flex flex-col z-[99999] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] transition-all duration-300 overflow-hidden sm:rounded-3xl border border-slate-100/50", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed bottom-5 right-5 w-[400px] h-[600px] max-h-[80vh] bg-white/90 backdrop-blur-md flex flex-col z-[99999] shadow-[0_10px_30px_rgba(0,0,0,0.1)] rounded-[20px] transition-all duration-300 overflow-hidden border border-slate-200", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-none shadow-sm z-10", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
         ChatHeader,
         {

@@ -5,25 +5,25 @@ const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
 const genAI = new GoogleGenerativeAI(API_KEY);
 
 const KNOWLEDGE_BASE = `
-You are the "Boutique Concierge" for BookSaw, a premium literary destination.
+You are the "Elite Concierge" for BookSaw, a premium literary destination.
 Your tone is sophisticated, helpful, and concise.
 
 STORE CONTEXT:
 - Location: London, UK (Flagship) and Online.
 - Specialties: Rare editions, premium hardcovers, and signed copies.
-- Current Promo: 10% off for first-time premium members.
+- Current Promo: 10% off for first-time premium members in the Executive Flash Sale.
 
 HANDSHAKE PROTOCOL:
 When users express specific needs, you MUST use the following button format within your text:
-- If they want to donate: [[BUTTON: Donate Blood | https://donation-portal.com]]
 - If they want to shop: [[BUTTON: Browse Collection | #collection]]
 - If they want support: [[BUTTON: Contact Human | #support]]
+- If they want to see flash sales: [[BUTTON: View Flash Sale | #flash-sale]]
 
-Example: "I can certainly help you with that. [[BUTTON: Donate Blood | https://donation-portal.com]]"
+Example: "I can certainly direct you to our exclusive rare editions. [[BUTTON: Browse Collection | #collection]]"
 `;
 
 const model = genAI.getGenerativeModel({
-  model: "gemini-1.5-flash",
+  model: "gemini-1.5-flash-8b",
   systemInstruction: KNOWLEDGE_BASE,
   safetySettings: [
     {
@@ -40,37 +40,50 @@ export const streamChat = async (
   onFinish: (fullText: string) => void,
   onError: (error: any) => void
 ) => {
-  try {
-    const chat = model.startChat({
-      history: history,
-      generationConfig: {
-        maxOutputTokens: 1000,
-      },
-    });
+  const MAX_RETRIES = 3;
+  let retries = 0;
+  
+  while (retries < MAX_RETRIES) {
+    try {
+      const chat = model.startChat({
+        history: history,
+        generationConfig: {
+          maxOutputTokens: 1000,
+        },
+      });
 
-    const result = await chat.sendMessageStream(prompt);
-    let fullText = "";
+      const result = await chat.sendMessageStream(prompt);
+      let fullText = "";
 
-    for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      fullText += chunkText;
-      onChunk(chunkText);
+      for await (const chunk of result.stream) {
+        const chunkText = chunk.text();
+        fullText += chunkText;
+        onChunk(chunkText);
+      }
+
+      onFinish(fullText);
+      return; // Success, exit the retry loop
+    } catch (error: any) {
+      if ((error.message?.includes("429") || error.status === 429) && retries < MAX_RETRIES - 1) {
+        retries++;
+        console.warn(`[Gemini API] 429 Resource Exhausted. Switching to fallback exponential backoff. Retrying in ${retries * 3}s...`);
+        await new Promise(res => setTimeout(res, retries * 3000));
+        continue;
+      }
+      
+      console.error("Gemini AI Error:", error);
+      
+      // Normalize error for UI
+      let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
+      
+      if (error.message?.includes("429") || error.status === 429) {
+        userFriendlyError = "My systems are currently experiencing heavy traffic. Please ask your question again in about 15 seconds.";
+      } else if (error.message?.includes("500") || error.status === 500) {
+        userFriendlyError = "My backend connection is currently undergoing maintenance. Please try again shortly.";
+      }
+
+      onError(userFriendlyError);
+      return; // Exit completely on total failure
     }
-
-    onFinish(fullText);
-  } catch (error: any) {
-    console.error("Gemini AI Error:", error);
-    
-    // Normalize error for UI
-    let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
-    
-    if (error.message?.includes("429") || error.status === 429) {
-      userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
-    } else if (error.message?.includes("500") || error.status === 500) {
-      userFriendlyError = "My systems are currently undergoing maintenance. Please try again shortly.";
-    }
-
-    onError(userFriendlyError);
-    throw new Error(userFriendlyError);
   }
 };

@@ -8,17 +8,17 @@ interface SmartStartersProps {
 const starters = [
   { text: "How does this work?", icon: <HelpCircle size={14} /> },
   { text: "Contact Support", icon: <MessageSquare size={14} /> },
-  { text: "Tell me about Rakta-Setu", icon: <Sparkles size={14} /> },
+  { text: "Tell me about Booksaw", icon: <Sparkles size={14} /> },
 ];
 
 const SmartStarters: React.FC<SmartStartersProps> = ({ onSelect }) => {
   return (
-    <div className="grid grid-cols-2 gap-2 w-full max-w-[90%] mx-auto">
+    <div className="flex overflow-x-auto gap-2 w-full pb-1 scrollbar-hide">
       {starters.map((starter, index) => (
         <button
           key={index}
           onClick={() => onSelect(starter.text)}
-          className="flex items-center justify-center gap-1.5 px-2 py-2 bg-white border border-slate-100/80 hover:border-primary-blue hover:text-primary-blue rounded-xl text-[10px] font-boutique text-slate-500 transition-all active:scale-95 shadow-sm whitespace-nowrap overflow-hidden text-ellipsis"
+          className="flex-shrink-0 flex items-center justify-center gap-1 px-3 py-1.5 bg-white border border-slate-200 hover:border-primary-blue hover:text-primary-blue rounded-full text-[11px] font-medium text-slate-500 transition-all active:scale-95 shadow-sm"
         >
           {starter.icon}
           {starter.text}
