@@ -148,12 +148,12 @@ load_dotenv(os.path.join(basedir, '.env'))
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'default-dev-key')
-default_db_path = f"sqlite:///{os.path.join(basedir, 'booksaw.db')}"
+default_db_path = f"sqlite:///{os.path.join(basedir, 'books.db')}"
 # Database Config - Use Supabase/PostgreSQL if available, fallback to SQLite for local dev
 database_url = os.getenv('DATABASE_URL')
 if not database_url:
     # Falling back to local SQLite to ensure the app runs even without environment variables
-    database_url = f"sqlite:///{os.path.join(basedir, 'booksaw.db')}"
+    database_url = f"sqlite:///{os.path.join(basedir, 'books.db')}"
 
 app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False

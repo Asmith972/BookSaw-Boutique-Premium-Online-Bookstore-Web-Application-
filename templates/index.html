@@ -129,21 +129,21 @@
         }
 
         .premium-shadow {
-            /* AMBIENT OCCLUSION: 3-LAYER DEPTH (SYNCED TO USER SPEC) */
-            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.12)) 
-                    drop-shadow(10px 20px 20px rgba(0,0,0,0.08)) 
-                    drop-shadow(20px 40px 40px rgba(0,0,0,0.05));
-            transition: filter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), 
+            /* AMBIENT OCCLUSION: 3-LAYER DEPTH FOR MAXIMUM VISUAL TEXTURE */
+            box-shadow: 2px 5px 10px rgba(0,0,0,0.1), 
+                        10px 20px 30px rgba(0,0,0,0.05), 
+                        20px 40px 60px rgba(0,0,0,0.05);
+            transition: box-shadow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), 
                         transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-            will-change: filter, transform;
+            will-change: box-shadow, transform;
         }
         
-        /* HOVER INTERACTION: DEPTH & LIFT */
+        /* HOVER INTERACTION: PERSPECTIVE LIFT & DEEPENED SHADOW */
         .group\/image:hover .premium-shadow {
-            transform: translateY(-15px) rotate(-1deg);
-            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15)) 
-                    drop-shadow(15px 30px 40px rgba(0,0,0,0.12)) 
-                    drop-shadow(30px 60px 80px rgba(0,0,0,0.08));
+            transform: translateY(-10px); /* LIFT PER USER SPEC */
+            box-shadow: 5px 15px 20px rgba(0,0,0,0.15), 
+                        15px 35px 50px rgba(0,0,0,0.1), 
+                        30px 70px 100px rgba(0,0,0,0.08);
         }
 
         /* Prevent Flash of Unstyled Content (FOUC) */

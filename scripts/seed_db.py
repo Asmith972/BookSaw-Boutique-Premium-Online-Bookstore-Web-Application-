@@ -19,10 +19,13 @@ def seed_database():
     """
     app = Flask(__name__)
     # Support absolute paths for PythonAnywhere
-    basedir = os.path.abspath(os.path.dirname(__file__))
+    script_dir = os.path.abspath(os.path.dirname(__file__))
+    project_root = os.path.abspath(os.path.join(script_dir, '..'))
+    
     database_url = os.getenv('DATABASE_URL')
     if not database_url:
-        raise RuntimeError("DATABASE_URL not found. Seeding requires the Supabase connection string.")
+        print("DATABASE_URL not found. Falling back to local SQLite (books.db)...")
+        database_url = f"sqlite:///{os.path.join(project_root, 'books.db')}"
         
     app.config['SQLALCHEMY_DATABASE_URI'] = database_url
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -37,8 +40,8 @@ def seed_database():
         db.create_all()
 
         try:
-            # Load from absolute path
-            seed_file = os.path.join(basedir, 'books_internet_seed.json')
+            # Load from project root
+            seed_file = os.path.join(project_root, 'books_internet_seed.json')
             with open(seed_file, 'r') as f:
                 books_data = json.load(f)
             
