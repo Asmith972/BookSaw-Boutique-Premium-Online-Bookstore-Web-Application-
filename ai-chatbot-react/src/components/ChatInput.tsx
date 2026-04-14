@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Mic, MicOff } from 'lucide-react';
+import { Send, Mic } from 'lucide-react';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { cn } from '../lib/utils';
 
@@ -56,16 +56,20 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
           className="flex-grow bg-transparent border-none focus:ring-0 text-sm py-1 resize-none max-h-32 text-slate-700 placeholder:text-slate-300 disabled:opacity-50 font-boutique"
         />
         <div className="flex items-center gap-2">
-          <button 
-            type="button"
-            onClick={isListening ? stopListening : startListening}
-            className={cn(
-              "p-1 rounded-full transition-all",
-              isListening ? "text-red-500 animate-pulse" : "text-slate-300 hover:text-slate-400"
-            )}
-          >
-            {isListening ? <MicOff size={18} /> : <Mic size={18} />}
-          </button>
+        {/* Voice Button */}
+        <button
+          type="button"
+          onClick={isListening ? stopListening : startListening}
+          className={cn(
+            "p-2 rounded-full transition-all duration-300",
+            isListening 
+              ? "bg-primary-blue text-white animate-ripple-subtle scale-110" 
+              : "text-slate-400 hover:text-primary-blue hover:bg-slate-50"
+          )}
+          title={isListening ? "Stop listening" : "Voice message"}
+        >
+          <Mic size={20} className={cn(isListening && "animate-pulse")} />
+        </button>
           <button
             onClick={handleSend}
             disabled={!text.trim() || disabled}

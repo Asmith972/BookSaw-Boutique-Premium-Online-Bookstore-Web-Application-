@@ -167,6 +167,11 @@
         .scrollbar-search::-webkit-scrollbar-thumb:hover {
             background: var(--boutique-gold);
         }
+
+        /* Universal Layout Lock */
+        * {
+            box-sizing: border-box;
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -555,6 +560,11 @@
         </div>
     </div>
 
+    <!-- Modern React AI Concierge -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='dist/chatbot/chatbot.css') }}">
+    <div id="root"></div>
+    <script type="module" src="{{ url_for('static', filename='dist/chatbot/chatbot.js') }}"></script>
+
     <!-- Essential Scripts -->
     <script src="{{ url_for('static', filename='js/jquery-1.11.0.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
@@ -621,11 +631,6 @@
             }
         });
     </script>
-
-    <!-- Modern React AI Concierge -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='dist/chatbot/chatbot.css') }}">
-    <div id="ai-chatbot-root"></div>
-    <script type="module" src="{{ url_for('static', filename='dist/chatbot/chatbot.js') }}"></script>
     
     {% block extra_scripts %}{% endblock %}
 </body>

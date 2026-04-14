@@ -953,6 +953,10 @@
   --shadow-input: 0 2px 15px rgba(0, 0, 0, 0.03);
 }
 
+* {
+  box-sizing: border-box;
+}
+
 :root {
   font-family: 'Inter', system-ui, sans-serif;
   line-height: 1.6;
@@ -965,7 +969,6 @@
 
 body {
   margin: 0;
-  overflow: hidden;
 }
 
 .chat-center-text {
@@ -994,5 +997,18 @@ body {
 @layer components {
   .typing-dot {
     @apply w-1 h-1 bg-slate-300 rounded-full animate-bounce;
+  }
+  
+  .animate-ripple-subtle {
+    animation: ripple-subtle 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  }
+}
+
+@keyframes ripple-subtle {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.2);
+  }
+  100% {
+    box-shadow: 0 0 0 15px rgba(37, 99, 235, 0);
   }
 }

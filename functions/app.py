@@ -350,7 +350,7 @@ def index():
     # Standard curated collections (Limited to keep page light)
     featured_books = Book.query.filter_by(is_featured=True).limit(8).all()
     popular_books = Book.query.filter_by(is_popular=True).limit(8).all()
-    offer_books = Book.query.filter_by(has_offer=True).limit(4).all()
+    offer_books = Book.query.filter_by(has_offer=True).limit(8).all()
     
     # Full collection for "Browse by Genre" tabs
     books = Book.query.all()

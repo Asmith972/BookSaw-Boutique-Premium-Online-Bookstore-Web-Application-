@@ -13723,7 +13723,7 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$9 = [
+const __iconNode$8 = [
   ["path", { d: "M12 8V4H8", key: "hb8ula" }],
   ["rect", { width: "16", height: "12", x: "4", y: "8", rx: "2", key: "enze0r" }],
   ["path", { d: "M2 14h2", key: "vft8re" }],
@@ -13731,19 +13731,7 @@ const __iconNode$9 = [
   ["path", { d: "M15 13v2", key: "1xurst" }],
   ["path", { d: "M9 13v2", key: "rq6x2g" }]
 ];
-const Bot = createLucideIcon("bot", __iconNode$9);
-/**
- * @license lucide-react v1.8.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$8 = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", key: "1u773s" }],
-  ["path", { d: "M12 17h.01", key: "p32p05" }]
-];
-const CircleQuestionMark = createLucideIcon("circle-question-mark", __iconNode$8);
+const Bot = createLucideIcon("bot", __iconNode$8);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
@@ -13751,11 +13739,11 @@ const CircleQuestionMark = createLucideIcon("circle-question-mark", __iconNode$8
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$7 = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", key: "1u773s" }],
+  ["path", { d: "M12 17h.01", key: "p32p05" }]
 ];
-const ExternalLink = createLucideIcon("external-link", __iconNode$7);
+const CircleQuestionMark = createLucideIcon("circle-question-mark", __iconNode$7);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
@@ -13763,6 +13751,18 @@ const ExternalLink = createLucideIcon("external-link", __iconNode$7);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$6 = [
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+];
+const ExternalLink = createLucideIcon("external-link", __iconNode$6);
+/**
+ * @license lucide-react v1.8.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$5 = [
   [
     "path",
     {
@@ -13771,22 +13771,7 @@ const __iconNode$6 = [
     }
   ]
 ];
-const MessageSquare = createLucideIcon("message-square", __iconNode$6);
-/**
- * @license lucide-react v1.8.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$5 = [
-  ["path", { d: "M12 19v3", key: "npa21l" }],
-  ["path", { d: "M15 9.34V5a3 3 0 0 0-5.68-1.33", key: "1gzdoj" }],
-  ["path", { d: "M16.95 16.95A7 7 0 0 1 5 12v-2", key: "cqa7eg" }],
-  ["path", { d: "M18.89 13.23A7 7 0 0 0 19 12v-2", key: "16hl24" }],
-  ["path", { d: "m2 2 20 20", key: "1ooewy" }],
-  ["path", { d: "M9 9v3a3 3 0 0 0 5.12 2.12", key: "r2i35w" }]
-];
-const MicOff = createLucideIcon("mic-off", __iconNode$5);
+const MessageSquare = createLucideIcon("message-square", __iconNode$5);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
@@ -26830,10 +26815,11 @@ const ChatInput = ({ onSend, disabled }) => {
           type: "button",
           onClick: isListening ? stopListening : startListening,
           className: cn(
-            "p-1 rounded-full transition-all",
-            isListening ? "text-red-500 animate-pulse" : "text-slate-300 hover:text-slate-400"
+            "p-2 rounded-full transition-all duration-300",
+            isListening ? "bg-primary-blue text-white animate-ripple-subtle scale-110" : "text-slate-400 hover:text-primary-blue hover:bg-slate-50"
           ),
-          children: isListening ? /* @__PURE__ */ jsxRuntimeExports.jsx(MicOff, { size: 18 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Mic, { size: 18 })
+          title: isListening ? "Stop listening" : "Voice message",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx(Mic, { size: 20, className: cn(isListening && "animate-pulse") })
         }
       ),
       /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -28107,7 +28093,7 @@ class GoogleGenerativeAI {
     return new GenerativeModel(this.apiKey, modelParamsFromCache, requestOptions);
   }
 }
-const API_KEY = "YOUR_GEMINI_API_KEY_HERE";
+const API_KEY = "AIzaSyB2ShVfXiOij09dv2tOvDc4kGQ7tzreFKg";
 const genAI = new GoogleGenerativeAI(API_KEY);
 const KNOWLEDGE_BASE = `
 You are the "Boutique Concierge" for BookSaw, a premium literary destination.
@@ -28262,7 +28248,7 @@ function App() {
         "button",
         {
           onClick: () => setIsOpen(true),
-          className: "fixed bottom-5 right-5 w-16 h-16 bg-primary-blue text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all z-[9999]",
+          className: "fixed bottom-5 right-5 w-16 h-16 bg-primary-blue text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all z-[99999]",
           children: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageSquare, { size: 30 })
         }
       )
@@ -28270,7 +28256,7 @@ function App() {
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Toaster, { position: "top-center", richColors: true }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-0 sm:w-[450px] sm:h-screen bg-boutique-bg flex flex-col z-[10000] shadow-2xl transition-all duration-300 overflow-hidden", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[450px] sm:h-[750px] sm:max-h-[85vh] bg-boutique-bg flex flex-col z-[99999] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] transition-all duration-300 overflow-hidden sm:rounded-3xl border border-slate-100/50", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-none shadow-sm z-10", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
         ChatHeader,
         {

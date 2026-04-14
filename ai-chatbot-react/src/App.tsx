@@ -122,7 +122,7 @@ function App() {
         <Toaster position="top-center" richColors />
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-5 right-5 w-16 h-16 bg-primary-blue text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all z-[9999]"
+          className="fixed bottom-5 right-5 w-16 h-16 bg-primary-blue text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all z-[99999]"
         >
           <MessageSquare size={30} />
         </button>
@@ -133,7 +133,7 @@ function App() {
   return (
     <>
       <Toaster position="top-center" richColors />
-      <div className="fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-0 sm:w-[450px] sm:h-screen bg-boutique-bg flex flex-col z-[10000] shadow-2xl transition-all duration-300 overflow-hidden">
+      <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[450px] sm:h-[750px] sm:max-h-[85vh] bg-boutique-bg flex flex-col z-[99999] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] transition-all duration-300 overflow-hidden sm:rounded-3xl border border-slate-100/50">
         
         {/* Fixed Header */}
         <div className="flex-none shadow-sm z-10">
