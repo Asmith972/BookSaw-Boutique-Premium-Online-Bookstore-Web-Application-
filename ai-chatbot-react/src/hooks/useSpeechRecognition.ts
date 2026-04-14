@@ -51,7 +51,26 @@ export const useSpeechRecognition = ({ onResult, onError }: UseSpeechRecognition
 
     recognition.onerror = (event: any) => {
       console.error("Speech Recognition Error:", event.error);
-      if (onError) onError(event.error);
+      
+      let friendlyError = "Speech recognition error occurred.";
+      
+      switch (event.error) {
+        case 'not-allowed':
+        case 'service-not-allowed':
+          friendlyError = "Microphone access denied. Please check your browser's security settings (click the lock icon).";
+          break;
+        case 'no-speech':
+          friendlyError = "No speech detected. Please try again.";
+          break;
+        case 'network':
+          friendlyError = "Network error during speech recognition.";
+          break;
+        case 'audio-capture':
+          friendlyError = "No microphone found or audio capture failed. Please check your hardware.";
+          break;
+      }
+      
+      if (onError) onError(friendlyError);
       setIsListening(false);
     };
 

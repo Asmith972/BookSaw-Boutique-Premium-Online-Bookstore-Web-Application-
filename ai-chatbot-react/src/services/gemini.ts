@@ -23,7 +23,7 @@ Example: "I can certainly direct you to our exclusive rare editions. [[BUTTON: B
 `;
 
 const model = genAI.getGenerativeModel({
-  model: "gemini-1.5-flash-8b",
+  model: "gemini-flash-latest",
   systemInstruction: KNOWLEDGE_BASE,
   safetySettings: [
     {
@@ -64,10 +64,15 @@ export const streamChat = async (
       onFinish(fullText);
       return; // Success, exit the retry loop
     } catch (error: any) {
-      if ((error.message?.includes("429") || error.status === 429) && retries < MAX_RETRIES - 1) {
+      const isRateLimit = error.message?.includes("429") || error.status === 429;
+      
+      if (isRateLimit && retries < MAX_RETRIES - 1) {
         retries++;
-        console.warn(`[Gemini API] 429 Resource Exhausted. Switching to fallback exponential backoff. Retrying in ${retries * 3}s...`);
-        await new Promise(res => setTimeout(res, retries * 3000));
+        // EXPONENTIAL BACKOFF: 3s -> 8s -> 15s
+        const waitTime = retries === 1 ? 3000 : retries === 2 ? 8000 : 15000;
+        console.warn(`[Gemini API] 429 Rate Limit. Retrying in ${waitTime/1000}s... (Attempt ${retries}/${MAX_RETRIES})`);
+        
+        await new Promise(res => setTimeout(res, waitTime));
         continue;
       }
       
@@ -76,8 +81,8 @@ export const streamChat = async (
       // Normalize error for UI
       let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
       
-      if (error.message?.includes("429") || error.status === 429) {
-        userFriendlyError = "My systems are currently experiencing heavy traffic. Please ask your question again in about 15 seconds.";
+      if (isRateLimit) {
+        userFriendlyError = "My systems are currently experiencing heavy traffic (Rate Limit). Please ask your question again in about 15-20 seconds.";
       } else if (error.message?.includes("500") || error.status === 500) {
         userFriendlyError = "My backend connection is currently undergoing maintenance. Please try again shortly.";
       }

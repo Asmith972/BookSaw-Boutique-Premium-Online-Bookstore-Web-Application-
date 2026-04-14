@@ -101,7 +101,7 @@ function App() {
             timestamp: Date.now()
           };
           setMessages(prev => [...prev, errorMsg]);
-          toast.error("Boutique Concierge is busy");
+          toast.error("Service is very busy. Please try again soon.");
         }
       );
     } catch (err: any) {

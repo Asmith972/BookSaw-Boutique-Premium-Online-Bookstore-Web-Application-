@@ -26764,7 +26764,23 @@ const useSpeechRecognition = ({ onResult, onError }) => {
     };
     recognition.onerror = (event) => {
       console.error("Speech Recognition Error:", event.error);
-      if (onError) onError(event.error);
+      let friendlyError = "Speech recognition error occurred.";
+      switch (event.error) {
+        case "not-allowed":
+        case "service-not-allowed":
+          friendlyError = "Microphone access denied. Please check your browser's security settings (click the lock icon).";
+          break;
+        case "no-speech":
+          friendlyError = "No speech detected. Please try again.";
+          break;
+        case "network":
+          friendlyError = "Network error during speech recognition.";
+          break;
+        case "audio-capture":
+          friendlyError = "No microphone found or audio capture failed. Please check your hardware.";
+          break;
+      }
+      if (onError) onError(friendlyError);
       setIsListening(false);
     };
     recognition.onend = () => {
@@ -28132,7 +28148,7 @@ class GoogleGenerativeAI {
     return new GenerativeModel(this.apiKey, modelParamsFromCache, requestOptions);
   }
 }
-const API_KEY = "AIzaSyB2ShVfXiOij09dv2tOvDc4kGQ7tzreFKg";
+const API_KEY = "AIzaSyCkcZcIoeM3ephRgN8tg_kOOJ6FyWBa_6k";
 const genAI = new GoogleGenerativeAI(API_KEY);
 const KNOWLEDGE_BASE = `
 You are the "Elite Concierge" for BookSaw, a premium literary destination.
@@ -28152,7 +28168,7 @@ When users express specific needs, you MUST use the following button format with
 Example: "I can certainly direct you to our exclusive rare editions. [[BUTTON: Browse Collection | #collection]]"
 `;
 const model = genAI.getGenerativeModel({
-  model: "gemini-1.5-flash-8b",
+  model: "gemini-flash-latest",
   systemInstruction: KNOWLEDGE_BASE,
   safetySettings: [
     {
@@ -28162,7 +28178,7 @@ const model = genAI.getGenerativeModel({
   ]
 });
 const streamChat = async (prompt, history, onChunk, onFinish, onError) => {
-  var _a, _b, _c;
+  var _a, _b;
   const MAX_RETRIES = 3;
   let retries = 0;
   while (retries < MAX_RETRIES) {
@@ -28183,17 +28199,19 @@ const streamChat = async (prompt, history, onChunk, onFinish, onError) => {
       onFinish(fullText);
       return;
     } catch (error) {
-      if ((((_a = error.message) == null ? void 0 : _a.includes("429")) || error.status === 429) && retries < MAX_RETRIES - 1) {
+      const isRateLimit = ((_a = error.message) == null ? void 0 : _a.includes("429")) || error.status === 429;
+      if (isRateLimit && retries < MAX_RETRIES - 1) {
         retries++;
-        console.warn(`[Gemini API] 429 Resource Exhausted. Switching to fallback exponential backoff. Retrying in ${retries * 3}s...`);
-        await new Promise((res) => setTimeout(res, retries * 3e3));
+        const waitTime = retries === 1 ? 3e3 : retries === 2 ? 8e3 : 15e3;
+        console.warn(`[Gemini API] 429 Rate Limit. Retrying in ${waitTime / 1e3}s... (Attempt ${retries}/${MAX_RETRIES})`);
+        await new Promise((res) => setTimeout(res, waitTime));
         continue;
       }
       console.error("Gemini AI Error:", error);
       let userFriendlyError = "I am experiencing high traffic right now. Please try again in a few seconds.";
-      if (((_b = error.message) == null ? void 0 : _b.includes("429")) || error.status === 429) {
-        userFriendlyError = "My systems are currently experiencing heavy traffic. Please ask your question again in about 15 seconds.";
-      } else if (((_c = error.message) == null ? void 0 : _c.includes("500")) || error.status === 500) {
+      if (isRateLimit) {
+        userFriendlyError = "My systems are currently experiencing heavy traffic (Rate Limit). Please ask your question again in about 15-20 seconds.";
+      } else if (((_b = error.message) == null ? void 0 : _b.includes("500")) || error.status === 500) {
         userFriendlyError = "My backend connection is currently undergoing maintenance. Please try again shortly.";
       }
       onError(userFriendlyError);
@@ -28277,7 +28295,7 @@ function App() {
             timestamp: Date.now()
           };
           setMessages((prev) => [...prev, errorMsg]);
-          toast.error("Boutique Concierge is busy");
+          toast.error("Service is very busy. Please try again soon.");
         }
       );
     } catch (err) {
