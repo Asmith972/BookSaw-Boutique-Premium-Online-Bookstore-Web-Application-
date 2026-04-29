@@ -69,7 +69,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled }) => {
 
   return (
     <div className="bg-transparent px-2 pb-6">
-      <div className="relative flex items-center gap-2 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-2xl px-4 py-3 transition-all shadow-input focus-within:shadow-md focus-within:bg-white w-[90%] mx-auto">
+      <div className="relative flex items-center gap-2 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-2xl px-4 py-3 transition-all shadow-[0_4px_15px_rgba(0,0,0,0.03)] focus-within:shadow-[0_0_15px_rgba(37,99,235,0.3)] focus-within:border-blue-400 focus-within:bg-white/80 w-[90%] mx-auto">
         <textarea
           ref={textareaRef}
           value={text}

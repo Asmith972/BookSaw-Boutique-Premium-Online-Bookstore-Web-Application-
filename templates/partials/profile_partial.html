@@ -2,18 +2,18 @@
 {% if active_tab == 'orders' %}
 {% endif %}
 
-<div class="content-card shadow-xl border border-gray-100 bg-white rounded-[32px] p-12 transition-all duration-700">
+<div class="content-card transition-all duration-700">
     {% if active_tab == 'settings' %}
         <h3 class="section-title text-3xl font-playfair font-bold text-boutique-dark mb-12 border-b border-gray-50 pb-8 italic">Account Profile</h3>
         <form method="POST" action="{{ url_for('settings') }}" class="settings-form space-y-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div class="space-y-4">
-                    <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-bold">Pseudonym / Username</label>
-                    <input type="text" name="username" class="form-control w-full bg-gray-50/50 border-gray-100 rounded-2xl py-4 px-6 focus:ring-boutique-gold/20 focus:border-boutique-gold transition-all" value="{{ current_user.username }}" required>
+                    <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-extrabold">Pseudonym / Username</label>
+                    <input type="text" name="username" class="form-control w-full bg-white/50 border-white/20 rounded-2xl py-4 px-6 focus:ring-boutique-gold/20 focus:border-boutique-gold transition-all font-semibold" value="{{ current_user.username }}" required>
                 </div>
                 <div class="space-y-4">
-                    <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-bold">Email Address</label>
-                    <input type="email" name="email" class="form-control w-full bg-gray-50/50 border-gray-100 rounded-2xl py-4 px-6 focus:ring-boutique-gold/20 focus:border-boutique-gold transition-all" value="{{ current_user.email }}" required>
+                    <label class="text-[10px] uppercase tracking-[0.2em] text-boutique-gold font-extrabold">Email Address</label>
+                    <input type="email" name="email" class="form-control w-full bg-white/50 border-white/20 rounded-2xl py-4 px-6 focus:ring-boutique-gold/20 focus:border-boutique-gold transition-all font-semibold" value="{{ current_user.email }}" required>
                 </div>
             </div>
 
@@ -42,7 +42,7 @@
         {% if orders %}
             <div class="space-y-8">
                 {% for order in orders %}
-                <div class="order-container bg-white border border-gray-50 rounded-[28px] p-8 hover:shadow-2xl hover:border-boutique-gold/20 transition-all duration-500 group" data-order-id="{{ order.id }}">
+                <div class="order-container bg-white/40 backdrop-blur-md border border-white/20 rounded-[28px] p-8 hover:shadow-2xl hover:border-boutique-gold/40 transition-all duration-500 group" data-order-id="{{ order.id }}">
                     <div class="order-row cursor-pointer flex justify-between items-center" onclick="toggleOrderDetails('{{ order.id }}')">
                         <div class="flex items-center gap-8">
                             <div class="order-id-badge bg-gray-50 px-6 py-4 rounded-2xl border border-gray-100 group-hover:bg-boutique-gold/5 transition-colors">

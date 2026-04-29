@@ -1,16 +1,47 @@
-{% extends "index.html" %}
-<!-- Booksaw Boutique Template: 404.html Provide structural layout and dynamic variables via Jinja. -->
+{% extends "base.html" %}
+<!-- Booksaw Boutique Template: 404.html A sophisticated 'Lost Manuscript' theme. -->
+
+{% block title %}404 - A Lost Manuscript - BookSaw Boutique{% endblock %}
+
 {% block content %}
-<section class="py-24 bg-boutique-light min-h-[60vh] flex items-center justify-center">
-    <div class="container mx-auto px-6 text-center">
-        <h1 class="font-playfair text-9xl font-bold text-boutique-gold/20 mb-4">404</h1>
-        <h2 class="font-playfair text-4xl font-bold text-boutique-dark mb-6 italic">Page Not Found</h2>
-        <p class="font-inter text-gray-400 text-lg mb-12 max-w-md mx-auto">
-            The literary masterpiece you're looking for seems to have vanished from our collection.
-        </p>
-        <a href="{{ url_for('index') }}" class="bg-boutique-dark hover:bg-boutique-gold text-white font-inter font-bold uppercase tracking-widest text-xs px-10 py-4 rounded-full transition-all duration-300 shadow-xl inline-block">
-            Return to Homepage
-        </a>
+<section class="min-h-screen flex items-center justify-center bg-[#fdfaf7] relative overflow-hidden">
+    <!-- Sophisticated Background Pattern -->
+    <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, #1a1a1a 1px, transparent 0); background-size: 40px 40px;"></div>
+    
+    <div class="container mx-auto px-6 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="relative inline-block mb-12">
+                <span class="font-playfair text-[200px] font-bold text-boutique-gold/10 leading-none select-none">404</span>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fa-solid fa-feather-pointed text-5xl text-boutique-gold animate-bounce-slow"></i>
+                </div>
+            </div>
+            
+            <h1 class="font-playfair text-5xl lg:text-7xl font-bold text-boutique-dark mb-8 italic">A Lost Manuscript</h1>
+            
+            <p class="font-inter text-gray-500 text-lg lg:text-xl leading-relaxed mb-16 max-w-xl mx-auto">
+                The edition you are seeking has slipped through the archives. It appears this chapter of our boutique does not yet exist, or perhaps it has been curated private.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                <a href="{{ url_for('index') }}" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-12 py-6 rounded-xl hover:bg-boutique-gold transition-all shadow-2xl">
+                    Return to Library
+                </a>
+                <a href="/search" class="text-boutique-gold font-inter font-bold uppercase tracking-widest text-[10px] border-b border-boutique-gold/30 pb-2 hover:text-boutique-dark transition-all">
+                    Search Archive →
+                </a>
+            </div>
+        </div>
     </div>
 </section>
+
+<style>
+    .animate-bounce-slow {
+        animation: bounce-slow 4s infinite ease-in-out;
+    }
+    @keyframes bounce-slow {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(10deg); }
+    }
+</style>
 {% endblock %}

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
@@ -7,6 +8,54 @@
   --color-boutique-bg: #fdfdfd;
   --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
   --shadow-input: 0 2px 15px rgba(0, 0, 0, 0.03);
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', serif;
+}
+
+@layer components {
+  .animate-pop-in {
+    animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+  
+  .animate-pop-out {
+    animation: pop-out 0.3s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+  }
+  
+  .animate-slide-up {
+    animation: slide-up 0.5s ease-out forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .animate-fab-breathe {
+    animation: fab-breathe 4s ease-in-out infinite;
+  }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pop-out {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.5); opacity: 0; }
+}
+
+@keyframes slide-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fab-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(37, 99, 235, 0.4); }
+  50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(37, 99, 235, 0.6); }
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
 }
 
 * {

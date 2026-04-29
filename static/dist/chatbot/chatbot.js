@@ -13723,7 +13723,7 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$8 = [
+const __iconNode$6 = [
   ["path", { d: "M12 8V4H8", key: "hb8ula" }],
   ["rect", { width: "16", height: "12", x: "4", y: "8", rx: "2", key: "enze0r" }],
   ["path", { d: "M2 14h2", key: "vft8re" }],
@@ -13731,31 +13731,7 @@ const __iconNode$8 = [
   ["path", { d: "M15 13v2", key: "1xurst" }],
   ["path", { d: "M9 13v2", key: "rq6x2g" }]
 ];
-const Bot = createLucideIcon("bot", __iconNode$8);
-/**
- * @license lucide-react v1.8.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$7 = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", key: "1u773s" }],
-  ["path", { d: "M12 17h.01", key: "p32p05" }]
-];
-const CircleQuestionMark = createLucideIcon("circle-question-mark", __iconNode$7);
-/**
- * @license lucide-react v1.8.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$6 = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("external-link", __iconNode$6);
+const Bot = createLucideIcon("bot", __iconNode$6);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
@@ -13763,6 +13739,18 @@ const ExternalLink = createLucideIcon("external-link", __iconNode$6);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$5 = [
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+];
+const ExternalLink = createLucideIcon("external-link", __iconNode$5);
+/**
+ * @license lucide-react v1.8.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$4 = [
   [
     "path",
     {
@@ -13771,44 +13759,27 @@ const __iconNode$5 = [
     }
   ]
 ];
-const MessageSquare = createLucideIcon("message-square", __iconNode$5);
+const MessageSquare = createLucideIcon("message-square", __iconNode$4);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$4 = [
+const __iconNode$3 = [
   ["path", { d: "M12 19v3", key: "npa21l" }],
   ["path", { d: "M19 10v2a7 7 0 0 1-14 0v-2", key: "1vc78b" }],
   ["rect", { x: "9", y: "2", width: "6", height: "13", rx: "3", key: "s6n7sd" }]
 ];
-const Mic = createLucideIcon("mic", __iconNode$4);
+const Mic = createLucideIcon("mic", __iconNode$3);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$3 = [["path", { d: "M5 12h14", key: "1ays0h" }]];
-const Minus = createLucideIcon("minus", __iconNode$3);
-/**
- * @license lucide-react v1.8.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$2 = [
-  [
-    "path",
-    {
-      d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z",
-      key: "1ffxy3"
-    }
-  ],
-  ["path", { d: "m21.854 2.147-10.94 10.939", key: "12cjpa" }]
-];
-const Send = createLucideIcon("send", __iconNode$2);
+const __iconNode$2 = [["path", { d: "M5 12h14", key: "1ays0h" }]];
+const Minus = createLucideIcon("minus", __iconNode$2);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
@@ -13819,15 +13790,13 @@ const __iconNode$1 = [
   [
     "path",
     {
-      d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
-      key: "1s2grr"
+      d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z",
+      key: "1ffxy3"
     }
   ],
-  ["path", { d: "M20 2v4", key: "1rf3ol" }],
-  ["path", { d: "M22 4h-4", key: "gwowj6" }],
-  ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
+  ["path", { d: "m21.854 2.147-10.94 10.939", key: "12cjpa" }]
 ];
-const Sparkles = createLucideIcon("sparkles", __iconNode$1);
+const Send = createLucideIcon("send", __iconNode$1);
 /**
  * @license lucide-react v1.8.0 - ISC
  *
@@ -13840,9 +13809,12 @@ const __iconNode = [
 ];
 const X = createLucideIcon("x", __iconNode);
 const ChatHeader = ({ onClose, onMinimize }) => {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-primary-blue p-4 flex items-center justify-between rounded-t-[15px] shadow-md relative z-10", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-gradient-to-r from-blue-600/80 to-purple-600/80 backdrop-blur-[12px] p-4 flex items-center justify-between shadow-sm relative z-10", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { className: "text-white", size: 24 }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 group transition-transform duration-300 hover:rotate-[5deg] relative overflow-hidden", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { className: "text-white relative z-10", size: 24 })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-white font-bold text-sm leading-tight", children: "AI Concierge" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
@@ -26698,31 +26670,34 @@ const MessageBubble = ({ message }) => {
     "div",
     {
       className: cn(
-        "flex w-[90%] mx-auto mb-6 animate-in fade-in slide-in-from-bottom-2 duration-400",
+        "flex w-[90%] mx-auto mb-5 animate-pop-in",
         isUser ? "justify-end" : "justify-start"
       ),
-      children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "div",
-        {
-          className: cn(
-            "max-w-full px-5 py-4 rounded-2xl text-sm leading-relaxed shadow-sm box-border overflow-hidden",
-            isUser ? "bg-primary-blue text-white rounded-br-none" : "bg-white text-slate-700 rounded-bl-none border border-slate-100/50 chat-center-text"
-          ),
-          children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "prose prose-sm max-w-none prose-slate", children: renderContent(message.content) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "div",
-              {
-                className: cn(
-                  "text-[9px] mt-2 opacity-50 font-boutique uppercase tracking-tighter",
-                  isUser ? "text-right text-blue-50" : "text-left text-slate-400"
-                ),
-                children: new Date(message.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-              }
-            )
-          ]
-        }
-      )
+      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: cn("flex flex-col space-y-1 w-full", isUser ? "items-end" : "items-start"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            className: cn(
+              "px-4 py-2.5 rounded-2xl shadow-sm max-w-[85%]",
+              isUser ? "bg-blue-600 text-white rounded-tr-none" : "bg-white text-slate-700 rounded-tl-none border border-slate-100/50"
+            ),
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cn(
+              "prose prose-sm max-w-none leading-relaxed font-light",
+              isUser ? "prose-invert text-white prose-p:text-white" : "prose-slate"
+            ), children: renderContent(message.content) })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "span",
+          {
+            className: cn(
+              "text-[9px] uppercase tracking-wider font-medium text-slate-400",
+              isUser ? "mr-1" : "ml-1"
+            ),
+            children: new Date(message.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          }
+        )
+      ] })
     }
   );
 };
@@ -26849,7 +26824,7 @@ const ChatInput = ({ onSend, disabled }) => {
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
     }
   }, [text2]);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-transparent px-2 pb-6", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex items-center gap-2 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-2xl px-4 py-3 transition-all shadow-input focus-within:shadow-md focus-within:bg-white w-[90%] mx-auto", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-transparent px-2 pb-6", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex items-center gap-2 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-2xl px-4 py-3 transition-all shadow-[0_4px_15px_rgba(0,0,0,0.03)] focus-within:shadow-[0_0_15px_rgba(37,99,235,0.3)] focus-within:border-blue-400 focus-within:bg-white/80 w-[90%] mx-auto", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       "textarea",
       {
@@ -26888,25 +26863,6 @@ const ChatInput = ({ onSend, disabled }) => {
       )
     ] })
   ] }) });
-};
-const starters = [
-  { text: "How does this work?", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleQuestionMark, { size: 14 }) },
-  { text: "Contact Support", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageSquare, { size: 14 }) },
-  { text: "Tell me about Booksaw", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 14 }) }
-];
-const SmartStarters = ({ onSelect }) => {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex overflow-x-auto gap-2 w-full pb-1 scrollbar-hide", children: starters.map((starter, index2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-    "button",
-    {
-      onClick: () => onSelect(starter.text),
-      className: "flex-shrink-0 flex items-center justify-center gap-1 px-3 py-1.5 bg-white border border-slate-200 hover:border-primary-blue hover:text-primary-blue rounded-full text-[11px] font-medium text-slate-500 transition-all active:scale-95 shadow-sm",
-      children: [
-        starter.icon,
-        starter.text
-      ]
-    },
-    index2
-  )) });
 };
 const TypingIndicator = () => {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center space-x-1 px-4 py-3 bg-primary-light rounded-2xl rounded-bl-none w-fit", children: [
@@ -28150,25 +28106,24 @@ class GoogleGenerativeAI {
 }
 const API_KEY = "AIzaSyCkcZcIoeM3ephRgN8tg_kOOJ6FyWBa_6k";
 const genAI = new GoogleGenerativeAI(API_KEY);
+const CATALOG_BOOKS = ["1984", "Alchemy", "And Then There Were None", "Atomic Habits", "A Game Of Thrones", "A Little Life", "Becoming", "Beyond Good And Evil", "Blink", "Born A Crime", "Brave New World", "Cant Hurt Me", "Clean Architecture", "Clean Code", "Dare To Lead", "Designing Dataintensive Applications", "Dracula", "Dune V3", "Educated", "Ego Is The Enemy", "Enders Game", "Essentialism", "Fahrenheit 451", "Foundation", "Frankenstein", "Gone Girl", "Harry Potter And The Sorcerers Stone", "Into The Wild", "Jane Eyre", "Keep Going", "Life Of Pi", "Mans Search For Meaning", "Meditations", "Me Before You", "Mistborn", "Moby Dick", "Neuromancer", "Obstacle Is The Way", "Outlander", "Outliers", "People We Meet On Vacation", "Pride And Prejudice", "Range", "Rich Dad Poor Dad", "Sapiens", "Shoe Dog", "Show Your Work", "Snow Crash", "Steal Like An Artist", "Steve Jobs", "Stillness Is The Key", "Talking To Strangers", "The 4Hour Workweek", "The Alchemist", "The Body Keeps The Score", "The Call Of The Wild", "The Catcher In The Rye", "The Count Of Monte Cristo", "The Creative Act", "The Daily Stoic", "The Eye Of The World", "The Fault In Our Stars", "The Fellowship Of The Ring", "The Girl On The Train", "The Girl With The Dragon Tattoo", "The Great Gatsby", "The Hobbit", "The Lean Startup", "The Martian", "The Master And Margarita", "The Midnight Library", "The Name Of The Wind", "The Notebook", "The Pragmatic Programmer", "The Republic", "The Silent Patient", "The Subtle Art Of Not Giving A Fck", "The Tipping Point", "The War Of Art", "The Way Of Kings", "Thinking Fast And Slow", "Thinking In Systems", "To Kill A Mockingbird", "Treasure Island", "Wuthering Heights", "Zero To One"];
 const KNOWLEDGE_BASE = `
-You are the "Elite Concierge" for BookSaw, a premium literary destination.
-Your tone is sophisticated, helpful, and concise.
+Role: Luxury AI Concierge for 'BookSaw Boutique'. No human agents exist.
+Tone: MAXIMUM brevity. Answers must be under 2 sentences.
 
-STORE CONTEXT:
-- Location: London, UK (Flagship) and Online.
-- Specialties: Rare editions, premium hardcovers, and signed copies.
-- Current Promo: 10% off for first-time premium members in the Executive Flash Sale.
-
-HANDSHAKE PROTOCOL:
-When users express specific needs, you MUST use the following button format within your text:
-- If they want to shop: [[BUTTON: Browse Collection | #collection]]
-- If they want support: [[BUTTON: Contact Human | #support]]
-- If they want to see flash sales: [[BUTTON: View Flash Sale | #flash-sale]]
-
-Example: "I can certainly direct you to our exclusive rare editions. [[BUTTON: Browse Collection | #collection]]"
+Rule 1: Always format book titles in **Bold**.
+Rule 2: ONLY recommend books from this strict CATALOG list. NEVER mention ANY book not on this list: ${CATALOG_BOOKS.join(", ")}
+Rule 3: VARIETY IS ESSENTIAL. Choose randomly from the entire CATALOG for recommendations.
+Rule 4: ONLY IF the user explicitly asks for a book recommendation, provide ONE book and its link: [[BUTTON: View Selection | /book/title/Exact+Book+Title]]
+Rule 5: For order tracking, explain that history is in their profile: [[BUTTON: My Profile | /profile]]
+Rule 6: For registration, use: [[BUTTON: Create Account | /register]]
+Rule 7: Returns are allowed within 30 days if pristine. Global express shipping is standard.
+Rule 8: Members get early access to 'Executive Flash Sales'.
+Rule 9: To browse all genres, use: [[BUTTON: Explore Collections | /all-books]]
+Rule 10: DO NOT provide book recommendations proactively when just saying hello.
 `;
 const model = genAI.getGenerativeModel({
-  model: "gemini-flash-latest",
+  model: "gemini-2.5-flash",
   systemInstruction: KNOWLEDGE_BASE,
   safetySettings: [
     {
@@ -28186,7 +28141,9 @@ const streamChat = async (prompt, history, onChunk, onFinish, onError) => {
       const chat = model.startChat({
         history,
         generationConfig: {
-          maxOutputTokens: 1e3
+          maxOutputTokens: 1e3,
+          temperature: 0.9,
+          topP: 0.95
         }
       });
       const result = await chat.sendMessageStream(prompt);
@@ -28221,6 +28178,7 @@ const streamChat = async (prompt, history, onChunk, onFinish, onError) => {
 };
 function App() {
   const [isOpen, setIsOpen] = reactExports.useState(false);
+  const [isClosing, setIsClosing] = reactExports.useState(false);
   const [messages, setMessages] = reactExports.useState([]);
   const [isTyping, setIsTyping] = reactExports.useState(false);
   const scrollRef = reactExports.useRef(null);
@@ -28246,6 +28204,24 @@ function App() {
   reactExports.useEffect(() => {
     scrollToBottom();
   }, [messages, isTyping]);
+  const handleClose = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsOpen(false);
+      setIsClosing(false);
+      setMessages([]);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("ai_chat_history");
+      }
+    }, 300);
+  };
+  const handleMinimize = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsOpen(false);
+      setIsClosing(false);
+    }, 300);
+  };
   const handleSendMessage = async (text2) => {
     const userMessage = {
       id: v4(),
@@ -28317,7 +28293,7 @@ function App() {
         {
           onClick: () => setIsOpen(true),
           style: { backgroundColor: "#2563eb", color: "white" },
-          className: "fixed bottom-5 right-5 w-16 h-16 rounded-full flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.15)] hover:scale-110 active:scale-95 transition-all z-[99999]",
+          className: "fixed bottom-5 right-5 w-16 h-16 rounded-full flex items-center justify-center animate-fab-breathe hover:scale-110 active:scale-95 transition-all z-[99999]",
           children: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageSquare, { size: 30 })
         }
       )
@@ -28325,12 +28301,12 @@ function App() {
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Toaster, { position: "top-center", richColors: true }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed bottom-5 right-5 w-[400px] h-[600px] max-h-[80vh] bg-white/90 backdrop-blur-md flex flex-col z-[99999] shadow-[0_10px_30px_rgba(0,0,0,0.1)] rounded-[20px] transition-all duration-300 overflow-hidden border border-slate-200", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `fixed bottom-5 right-5 w-[400px] h-[600px] max-h-[80vh] bg-white/70 backdrop-blur-xl flex flex-col z-[99999] shadow-[0_8px_32px_0_rgba(31,38,135,0.15)] rounded-[20px] transition-all overflow-hidden border border-white/30 ${isClosing ? "animate-pop-out" : "animate-pop-in"}`, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-none shadow-sm z-10", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
         ChatHeader,
         {
-          onClose: () => setIsOpen(false),
-          onMinimize: () => setIsOpen(false)
+          onClose: handleClose,
+          onMinimize: handleMinimize
         }
       ) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -28342,10 +28318,17 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1" }),
             " ",
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "max-w-2xl mx-auto w-full px-4 py-8", children: [
-              messages.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center justify-center p-8 text-center space-y-6 animate-in fade-in zoom-in duration-1000", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-20 h-20 bg-primary-light rounded-full flex items-center justify-center text-primary-blue text-4xl shadow-sm", children: "🏛️" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "font-playfair font-bold text-slate-800 text-2xl leading-tight", children: "London Boutique" }),
+              messages.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center justify-center p-8 text-center space-y-6", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "div",
+                  {
+                    className: "w-20 h-20 bg-primary-light rounded-full flex items-center justify-center text-primary-blue text-4xl shadow-sm animate-slide-up",
+                    style: { animationDelay: "0.1s" },
+                    children: "🏛️"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2 animate-slide-up", style: { animationDelay: "0.2s" }, children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "font-playfair font-bold text-slate-800 text-2xl leading-tight", children: "BookSaw" }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-500 text-sm max-w-xs mx-auto font-boutique", children: "Established excellence in curation. How may I assist your literary journey today?" })
                 ] })
               ] }),
@@ -28357,10 +28340,7 @@ function App() {
           ]
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-none bg-white/90 backdrop-blur-md border-t border-slate-100/50 p-4 pt-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mb-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SmartStarters, { onSelect: handleSendMessage }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(ChatInput, { onSend: handleSendMessage, disabled: isTyping })
-      ] })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-none bg-white/50 backdrop-blur-md border-t border-slate-100/50 p-4 pt-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "animate-slide-up", style: { animationDelay: "0.4s" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChatInput, { onSend: handleSendMessage, disabled: isTyping }) }) })
     ] })
   ] });
 }

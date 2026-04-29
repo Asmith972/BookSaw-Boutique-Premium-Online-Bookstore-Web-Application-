@@ -62,29 +62,34 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
   return (
     <div
       className={cn(
-        "flex w-[90%] mx-auto mb-6 animate-in fade-in slide-in-from-bottom-2 duration-400",
+        "flex w-[90%] mx-auto mb-5 animate-pop-in",
         isUser ? "justify-end" : "justify-start"
       )}
     >
-      <div
-        className={cn(
-          "max-w-full px-5 py-4 rounded-2xl text-sm leading-relaxed shadow-sm box-border overflow-hidden",
-          isUser
-            ? "bg-primary-blue text-white rounded-br-none"
-            : "bg-white text-slate-700 rounded-bl-none border border-slate-100/50 chat-center-text"
-        )}
-      >
-        <div className="prose prose-sm max-w-none prose-slate">
-          {renderContent(message.content)}
-        </div>
-        <div 
+      <div className={cn("flex flex-col space-y-1 w-full", isUser ? "items-end" : "items-start")}>
+        <div
           className={cn(
-            "text-[9px] mt-2 opacity-50 font-boutique uppercase tracking-tighter",
-            isUser ? "text-right text-blue-50" : "text-left text-slate-400"
+            "px-4 py-2.5 rounded-2xl shadow-sm max-w-[85%]",
+            isUser
+              ? "bg-blue-600 text-white rounded-tr-none"
+              : "bg-white text-slate-700 rounded-tl-none border border-slate-100/50"
+          )}
+        >
+          <div className={cn(
+            "prose prose-sm max-w-none leading-relaxed font-light",
+            isUser ? "prose-invert text-white prose-p:text-white" : "prose-slate"
+          )}>
+            {renderContent(message.content)}
+          </div>
+        </div>
+        <span 
+          className={cn(
+            "text-[9px] uppercase tracking-wider font-medium text-slate-400",
+            isUser ? "mr-1" : "ml-1"
           )}
         >
           {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-        </div>
+        </span>
       </div>
     </div>
   );

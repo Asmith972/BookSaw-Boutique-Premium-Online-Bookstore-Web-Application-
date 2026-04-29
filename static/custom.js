@@ -234,16 +234,23 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addClass('processing');
 
         try {
-            const response = await fetch(`/cart/update/${itemId}/${action}`, {
+            const response = await fetch(`/api/cart/update/${itemId}/${action}`, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             });
-            const data = await response.json();
+            const result = await response.json();
 
-            if (data.status === 'success') {
+            if (result.status === 'success') {
                 gsap.killTweensOf(row[0]); // PREVENT CONFLICTS
                 
-                if (data.removed) {
+                // Fetch the new full state from the unified API
+                const stateResponse = await fetch('/api/cart');
+                const fullCart = await stateResponse.json();
+                
+                const updatedItem = fullCart.items.find(i => i.id.toString() === itemId.toString());
+                const isRemoved = !updatedItem;
+                
+                if (isRemoved) {
                     // Reflow Removal Animation (Vertical Collapse)
                     gsap.to(row[0], {
                         height: 0,
@@ -269,8 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         duration: 0.2,
                         ease: "power2.in",
                         onComplete: () => {
-                            qtySpan.text(data.new_quantity);
-                            totalSpan.text(`₹${parseFloat(data.new_item_total).toFixed(2)}`);
+                            qtySpan.text(updatedItem.quantity);
+                            totalSpan.text(`₹${parseFloat(updatedItem.price * updatedItem.quantity).toFixed(2)}`);
                             
                             // Enter New Number
                             gsap.fromTo([qtySpan[0], totalSpan[0]], 
@@ -285,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const subTotalSpan = $('#cart-subtotal');
                 const grandTotalSpan = $('#cart-grand-total');
                 const currentTotal = parseFloat(grandTotalSpan.text().replace(/[^\d.]/g, '')) || 0;
-                const targetTotal = data.cart_total;
+                const targetTotal = fullCart.total;
                 
                 const obj = { val: currentTotal };
                 gsap.to(obj, {
@@ -299,10 +306,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
-                // Sync Header
-                $('#cartCountBadge').text(data.cart_count);
-                if (data.cart_count > 0) $('#cartCountBadge').removeClass('hidden');
-                else $('#cartCountBadge').addClass('hidden');
+                // Sync Header using the unified function
+                if (window.syncHeaderCart) {
+                    window.syncHeaderCart(fullCart);
+                } else {
+                    $('#cartCountBadge').text(fullCart.count);
+                    if (fullCart.count > 0) $('#cartCountBadge').removeClass('hidden');
+                    else $('#cartCountBadge').addClass('hidden');
+                }
+                
+                refreshMiniCart();
             }
         } catch (err) {
             console.error("Cart update failed:", err);
@@ -325,14 +338,18 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addClass('processing');
 
         try {
-            const response = await fetch(`/cart/remove/${itemId}`, {
+            const response = await fetch(`/api/cart/remove/${itemId}`, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             });
-            const data = await response.json();
+            const result = await response.json();
 
-            if (data.status === 'success') {
+            if (result.status === 'success') {
                 gsap.killTweensOf(row[0]); // PREVENT CONFLICTS
+                
+                // Fetch the new full state from the unified API
+                const stateResponse = await fetch('/api/cart');
+                const fullCart = await stateResponse.json();
                 
                 console.log("Elite Status: Initiating Vertical Collapse for ID", itemId);
                 
@@ -354,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Update Totals
                 const obj = { val: parseFloat(grandTotalSpan.text().replace(/[^\d.]/g, '')) || 0 };
                 gsap.to(obj, {
-                    val: data.cart_total,
+                    val: fullCart.total,
                     duration: 0.8,
                     ease: "power2.out",
                     onUpdate: () => {
@@ -365,9 +382,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 // Sync Header
-                $('#cartCountBadge').text(data.cart_count);
-                if (data.cart_count > 0) $('#cartCountBadge').removeClass('hidden');
-                else $('#cartCountBadge').addClass('hidden');
+                if (window.syncHeaderCart) {
+                    window.syncHeaderCart(fullCart);
+                } else {
+                    $('#cartCountBadge').text(fullCart.count);
+                    if (fullCart.count > 0) $('#cartCountBadge').removeClass('hidden');
+                    else $('#cartCountBadge').addClass('hidden');
+                }
+                
+                refreshMiniCart();
             }
         } catch (err) {
             console.error("Cart removal failed:", err);
@@ -656,9 +679,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const now = new Date().getTime();
             const distance = expiryDate - now;
 
-            if (distance < 0) {
-                // Hide section if expired
-                const section = document.getElementById('special-offers');
+            if (isNaN(distance) || distance < 0) {
+                // Hide section if expired or invalid
+                const section = document.getElementById('boutique-sale');
                 if (section) section.style.display = 'none';
                 clearInterval(timerInterval);
                 return;
@@ -754,7 +777,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const aiTyping = document.getElementById('aiTyping');
 
         if (!bubble || !windowEl) {
-            console.warn("AI Help Desk: Bubble or Window not found in DOM.");
+            // Silently skip if chatbot components are not present on this page
             return;
         }
 

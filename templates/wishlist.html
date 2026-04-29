@@ -63,7 +63,7 @@
                     <p class="text-gray-400 text-xs font-inter mb-4 line-clamp-1">{{ item.book.author }}</p>
                     
                     <div class="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
-                        <span class="font-inter font-bold text-lg text-boutique-dark">₹{{ "%.2f"|format(item.book.price) }}</span>
+                        <span class="font-inter font-bold text-lg text-boutique-dark">₹{{ "%.2f"|format(item.book.price or 0) }}</span>
                         <span class="text-[10px] md:text-xs uppercase tracking-widest text-boutique-gold font-bold">{{ item.book.category }}</span>
                     </div>
                 </div>

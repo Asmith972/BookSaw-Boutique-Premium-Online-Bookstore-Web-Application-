@@ -12,8 +12,11 @@
     .profile-page-wrapper {
         min-height: 100vh;
         padding: 120px 0 60px;
-        background: var(--soft-bg);
-        transition: background 0.5s ease, color 0.5s ease;
+        background: #fdfaf7; /* BOUTIQUE CREAM */
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(212, 175, 55, 0.03) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, rgba(212, 175, 55, 0.03) 0px, transparent 50%);
+        transition: background 0.5s ease;
     }
 
 
@@ -24,12 +27,14 @@
     }
 
     .sidebar {
-        background: white;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
         border-radius: 24px;
         padding: 30px;
         height: fit-content;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
-        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(212, 175, 55, 0.15); /* SUBTLE GOLD BORDER */
     }
 
 
@@ -63,6 +68,7 @@
         font-size: 1.25rem;
         font-weight: 700;
         margin-bottom: 5px;
+        color: var(--boutique-dark);
     }
 
     .membership-badge {
@@ -88,9 +94,9 @@
         align-items: center;
         padding: 12px 20px;
         border-radius: 12px;
-        color: #666;
+        color: #444;
         text-decoration: none;
-        font-weight: 600;
+        font-weight: 700;
         font-size: 0.9rem;
         transition: all 0.3s;
     }
@@ -185,8 +191,8 @@
         background: white;
         border-radius: 24px;
         padding: 40px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
-        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.03);
         min-height: 600px;
     }
 

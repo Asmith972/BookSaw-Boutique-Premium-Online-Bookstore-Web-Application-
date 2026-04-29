@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+<!-- Booksaw Boutique Template: 500.html A sophisticated 'Library Anomaly' theme. -->
+
+{% block title %}500 - Library Anomaly - BookSaw Boutique{% endblock %}
+
+{% block content %}
+<section class="min-h-screen flex items-center justify-center bg-boutique-dark relative overflow-hidden">
+    <!-- Sophisticated Dark Pattern -->
+    <div class="absolute inset-0 opacity-[0.05] pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 60px 60px;"></div>
+    
+    <div class="container mx-auto px-6 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="relative inline-block mb-12">
+                <span class="font-playfair text-[200px] font-bold text-white/5 leading-none select-none">500</span>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fa-solid fa-hourglass-half text-5xl text-boutique-gold animate-spin-slow"></i>
+                </div>
+            </div>
+            
+            <h1 class="font-playfair text-5xl lg:text-7xl font-bold text-white mb-8 italic">Internal Archive Anomaly</h1>
+            
+            <p class="font-inter text-gray-400 text-lg lg:text-xl leading-relaxed mb-16 max-w-xl mx-auto">
+                Our librarians are currently recalibrating the archives. A subtle disturbance has been detected in our internal records. We shall return shortly.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                <a href="{{ url_for('index') }}" class="bg-boutique-gold text-white font-inter font-bold uppercase tracking-widest text-[10px] px-12 py-6 rounded-xl hover:bg-white hover:text-boutique-dark transition-all shadow-2xl">
+                    Return to Library
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .animate-spin-slow {
+        animation: spin-slow 10s infinite linear;
+    }
+    @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}

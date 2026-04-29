@@ -150,6 +150,63 @@
         20% { left: 200%; }
         100% { left: 200%; }
     }
+
+    /* Description Read More Toggle */
+    .description-container {
+        position: relative;
+        overflow: hidden;
+        max-height: 250px; /* Initial collapsed height */
+        transition: max-height 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .description-container.expanded {
+        max-height: 2000px; /* Allow full height */
+    }
+
+    .description-fade {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: linear-gradient(to top, rgba(255,255,255,1), transparent);
+        pointer-events: none;
+        transition: opacity 0.5s ease;
+    }
+
+    .description-container.expanded .description-fade {
+        opacity: 0;
+    }
+
+    .toggle-description-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: none;
+        border: none;
+        color: var(--boutique-gold);
+        font-family: 'Inter', sans-serif;
+        font-weight: 700;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        margin-top: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .toggle-description-btn:hover {
+        color: var(--boutique-dark);
+        letter-spacing: 0.25em;
+    }
+
+    .toggle-description-btn i {
+        transition: transform 0.5s ease;
+    }
+
+    .toggle-description-btn.active i {
+        transform: rotate(180deg);
+    }
 </style>
 {% endblock %}
 
@@ -202,22 +259,31 @@
                 <div class="dna-item">
                     <i class="fa-solid fa-book-open dna-icon"></i>
                     <span class="dna-label">Volume</span>
-                    <span class="dna-value">{{ book.pages }} Pages</span>
+                    <span class="dna-value">{{ book.pages or 320 }} Pages</span>
                 </div>
                 <div class="dna-item">
                     <i class="fa-solid fa-bookmark dna-icon"></i>
                     <span class="dna-label">Format</span>
-                    <span class="dna-value">{{ book.format }}</span>
+                    <span class="dna-value">{{ book.format or 'Hardcover' }}</span>
                 </div>
                 <div class="dna-item">
                     <i class="fa-solid fa-clock dna-icon"></i>
                     <span class="dna-label">Read Time</span>
-                    <span class="dna-value">{{ book.reading_time }} Hours</span>
+                    <span class="dna-value">{{ book.reading_time or 6 }} Hours</span>
                 </div>
             </div>
 
-            <div class="font-inter text-gray-600 text-lg leading-[2.25] mb-12 whitespace-pre-line text-justify">
-                {{ book.description or "A profound literary masterpiece that explores the depths of the human experience with unparalleled sophistication and grace." }}
+            <div class="relative mb-12 animate-on-scroll">
+                <div class="description-container" id="book-description">
+                    <div class="font-inter text-gray-600 text-lg leading-[2.25] text-justify whitespace-pre-line">
+                        {{ book.description or "A profound literary masterpiece that explores the depths of the human experience with unparalleled sophistication and grace." }}
+                    </div>
+                    <div class="description-fade"></div>
+                </div>
+                <button type="button" class="toggle-description-btn" id="toggle-desc">
+                    <span id="btn-text">Discover Full Insight</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
             </div>
 
             <!-- Actions -->
@@ -273,7 +339,7 @@
                 <p class="text-gray-400 text-xs font-inter mb-4 line-clamp-1">{{ rec.author }}</p>
                 
                 <div class="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
-                    <span class="font-inter font-bold text-lg text-boutique-dark">₹{{ "%.2f"|format(rec.price) }}</span>
+                    <span class="font-inter font-bold text-lg text-boutique-dark">₹{{ "%.2f"|format(rec.price or 0) }}</span>
                     <span class="text-[10px] md:text-xs uppercase tracking-widest text-boutique-gold font-bold">{{ rec.category }}</span>
                 </div>
             </div>
@@ -311,7 +377,7 @@
                             "{{ reviews[0].comment }}"
                         </p>
                         <div class="flex items-center justify-end gap-3 mt-4">
-                            <h4 class="font-playfair text-3xl font-bold uppercase tracking-widest text-[#1a1a1a]">Reader Verdict</h4>{{ reviews[0].user_name }}</span>
+                            <h4 class="font-playfair text-sm font-bold uppercase tracking-widest text-boutique-dark">{{ reviews[0].user_name }}</h4>
                             <div class="w-8 h-8 rounded-full bg-boutique-gold/10 text-boutique-gold flex items-center justify-center font-bold text-xs uppercase">
                                 {{ reviews[0].user_name[0] }}
                             </div>
@@ -461,6 +527,31 @@
                 stickyBar.classList.remove('visible');
             }
         });
+
+        // Description Toggle Logic
+        const toggleBtn = document.getElementById('toggle-desc');
+        const descContainer = document.getElementById('book-description');
+        const btnText = document.getElementById('btn-text');
+
+        if (toggleBtn && descContainer) {
+            // Check if content is long enough to need a toggle
+            const contentHeight = descContainer.scrollHeight;
+            if (contentHeight <= 250) {
+                toggleBtn.style.display = 'none';
+                descContainer.style.maxHeight = 'none';
+                document.querySelector('.description-fade').style.display = 'none';
+            }
+
+            toggleBtn.addEventListener('click', function() {
+                const isExpanded = descContainer.classList.toggle('expanded');
+                toggleBtn.classList.toggle('active');
+                btnText.textContent = isExpanded ? 'Conceal Insight' : 'Discover Full Insight';
+                
+                if (!isExpanded) {
+                    descContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
     });
 
     function toggleEdit(reviewId) {

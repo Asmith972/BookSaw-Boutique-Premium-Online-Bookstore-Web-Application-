@@ -8,10 +8,11 @@ interface ChatHeaderProps {
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({ onClose, onMinimize }) => {
   return (
-    <div className="bg-primary-blue p-4 flex items-center justify-between rounded-t-[15px] shadow-md relative z-10">
+    <div className="bg-gradient-to-r from-blue-600/80 to-purple-600/80 backdrop-blur-[12px] p-4 flex items-center justify-between shadow-sm relative z-10">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30">
-          <Bot className="text-white" size={24} />
+        <div className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 group transition-transform duration-300 hover:rotate-[5deg] relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+          <Bot className="text-white relative z-10" size={24} />
         </div>
         <div>
           <h3 className="text-white font-bold text-sm leading-tight">AI Concierge</h3>

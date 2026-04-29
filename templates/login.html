@@ -266,10 +266,22 @@
                             body: JSON.stringify({ access_token: session.access_token })
                         });
                         
+                        const result = await response.json();
+
                         if (response.ok) {
                             window.location.href = "{{ url_for('index') }}";
+                        } else if (response.status === 403 && result.code === 'VERIFICATION_PENDING') {
+                            document.getElementById('auth-container').innerHTML = `
+                                <div class="text-center py-5 animate-in fade-in duration-700">
+                                    <i class="icon icon-envelope text-gold mb-4" style="font-size: 3.5rem; display: block; color: var(--boutique-gold);"></i>
+                                    <h4 class="fw-bold text-uppercase tracking-widest mb-3" style="font-family: 'Playfair Display', serif;">Identity Unconfirmed</h4>
+                                    <p class="text-muted text-xs tracking-widest px-4">Our registry requires a verified boutique identity. Please confirm the link sent to your inbox to proceed.</p>
+                                    <button onclick="location.reload()" class="btn btn-auth mt-4 px-5">Try Again</button>
+                                </div>`;
+                            // Clear Supabase session since we don't want them "logged in" on the frontend yet
+                            await supabaseClient.auth.signOut();
                         } else {
-                            alert("Identity mapping failed. Please try again.");
+                            alert(result.error || "Identity mapping failed. Please try again.");
                             location.reload();
                         }
                     } catch (err) {

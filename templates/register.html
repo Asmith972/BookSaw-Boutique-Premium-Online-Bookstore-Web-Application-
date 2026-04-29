@@ -276,10 +276,21 @@
                             body: JSON.stringify({ access_token: session.access_token })
                         });
                         
+                        const result = await response.json();
+
                         if (response.ok) {
                             window.location.href = "{{ url_for('index') }}";
+                        } else if (response.status === 403 && result.code === 'VERIFICATION_PENDING') {
+                            document.getElementById('auth-container').innerHTML = `
+                                <div class="text-center py-5">
+                                    <i class="icon icon-envelope text-gold mb-4" style="font-size: 3.5rem; display: block; color: var(--boutique-gold);"></i>
+                                    <h4 class="fw-bold text-uppercase tracking-widest mb-3" style="font-family: 'Playfair Display', serif;">Identity Unconfirmed</h4>
+                                    <p class="text-muted text-xs tracking-widest px-4">Our registry requires a verified boutique identity. Please confirm the link sent to your inbox to proceed.</p>
+                                    <a href="{{ url_for('login') }}" class="btn btn-auth mt-4 px-5">Return to Login</a>
+                                </div>`;
+                            await supabaseClient.auth.signOut();
                         } else {
-                            alert("Identity mapping failed. Please try again.");
+                            alert(result.error || "Identity mapping failed. Please try again.");
                             location.reload();
                         }
                     } catch (err) {
@@ -346,22 +357,14 @@
 
                     if (error) throw error;
                     
-                    // Show immediate transition instead of pending verification
+                    // Show pending verification instead of instant access
                     document.getElementById('auth-container').innerHTML = `
                         <div class="text-center py-5">
-                            <i class="icon icon-check-circle text-gold mb-4" style="font-size: 4rem; display: block;"></i>
-                            <h4 class="fw-bold text-uppercase tracking-widest mb-3">Entrance Granted</h4>
-                            <p class="text-muted text-xs tracking-widest">Your boutique identity is now active. Opening the gates...</p>
-                            <div class="spinner-border text-dark mt-4" style="width: 2rem; height: 2rem;"></div>
+                            <i class="icon icon-envelope text-gold mb-4" style="font-size: 4rem; display: block;"></i>
+                            <h4 class="fw-bold text-uppercase tracking-widest mb-3">Verification Required</h4>
+                            <p class="text-muted text-xs tracking-widest">We've dispatched a secure link to your email. Please confirm your identity to complete registration.</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-auth mt-4 px-5">Return to Login</a>
                         </div>`;
-
-                    // If Supabase is set to NOT confirm, session will exist. 
-                    // If it is set TO confirm, the user is created but session is null.
-                    // However, we want to allow them anyway if they just created it.
-                    // For truly instant access, the user should follow the dashboard instruction provided.
-                    setTimeout(() => {
-                        window.location.href = "{{ url_for('index') }}";
-                    }, 2000);
 
                 } catch (err) {
                     console.error("Auth Failure:", err);

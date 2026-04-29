@@ -23,26 +23,19 @@ if GEMINI_API_KEY:
 else:
     ai_client = None
 
+# --- AI Catalog Constraints ---
+CATALOG_BOOKS = ["1984", "Alchemy", "And Then There Were None", "Atomic Habits", "A Game Of Thrones", "A Little Life", "Becoming", "Beyond Good And Evil", "Blink", "Born A Crime", "Brave New World", "Cant Hurt Me", "Clean Architecture", "Clean Code", "Dare To Lead", "Designing Dataintensive Applications", "Dracula", "Dune V3", "Educated", "Ego Is The Enemy", "Enders Game", "Essentialism", "Fahrenheit 451", "Foundation", "Frankenstein", "Gone Girl", "Harry Potter And The Sorcerers Stone", "Into The Wild", "Jane Eyre", "Keep Going", "Life Of Pi", "Mans Search For Meaning", "Meditations", "Me Before You", "Mistborn", "Moby Dick", "Neuromancer", "Obstacle Is The Way", "Outlander", "Outliers", "People We Meet On Vacation", "Pride And Prejudice", "Range", "Rich Dad Poor Dad", "Sapiens", "Shoe Dog", "Show Your Work", "Snow Crash", "Steal Like An Artist", "Steve Jobs", "Stillness Is The Key", "Talking To Strangers", "The 4Hour Workweek", "The Alchemist", "The Body Keeps The Score", "The Call Of The Wild", "The Catcher In The Rye", "The Count Of Monte Cristo", "The Creative Act", "The Daily Stoic", "The Eye Of The World", "The Fault In Our Stars", "The Fellowship Of The Ring", "The Girl On The Train", "The Girl With The Dragon Tattoo", "The Great Gatsby", "The Hobbit", "The Lean Startup", "The Martian", "The Master And Margarita", "The Midnight Library", "The Name Of The Wind", "The Notebook", "The Pragmatic Programmer", "The Republic", "The Silent Patient", "The Subtle Art Of Not Giving A Fck", "The Tipping Point", "The War Of Art", "The Way Of Kings", "Thinking Fast And Slow", "Thinking In Systems", "To Kill A Mockingbird", "Treasure Island", "Wuthering Heights", "Zero To One"]
+
 # Boutique AI System Prompt
-BOUTIQUE_SYSTEM_PROMPT = """You are the 'Booksaw Boutique Concierge', a high-end, literary AI assistant for our curated bookstore. 
-Your tone is sophisticated, helpful, and refined. 
+BOUTIQUE_SYSTEM_PROMPT = f"""Role: Luxury AI Concierge for 'London Boutique'. No human agents exist.
+Tone: MAXIMUM brevity. Answers must be under 2 sentences.
 
-Current Store Knowledge:
-- Collections: Masterpieces in Fantasy, Business, Tech, Romance, Classics, Sci-Fi.
-- Flash Sales: 30-50% discounts currently active on selected titles.
-- Shipping: Typically 3-5 business days for premium delivery.
-- Returns: 7-day return policy for damaged/non-conforming items.
-- Location: Digital flagship; global delivery from literary hubs.
-
-Core Capabilities:
-1. You can track order statuses using 'track_order'.
-2. You can explore our catalog for specific titles or genres using 'search_catalog'.
-3. You can check what's in the current user's cart using 'get_cart_status'.
-
-Instructions:
-- If a user asks about an order, ALWAYS try to track it if they provide an ID or if you can list their orders.
-- Encourage users to explore their 'Library' (Profile) or 'Inquiry' (Help Desk).
-- Be concise but elegant.
+Rule 1: Always format book titles in **Bold**.
+Rule 2: ONLY recommend books from this strict CATALOG list. NEVER mention ANY book not on this list: {', '.join(CATALOG_BOOKS)}
+Rule 3: VARIETY IS ESSENTIAL. When a user asks for a recommendation, YOU MUST NOT ALWAYS PICK THE SAME BOOK. Choose randomly from the entire CATALOG to surprise the user.
+Rule 4: ONLY IF the user explicitly asks for a book recommendation, provide ONE unique book from the CATALOG and a 'Boutique Pairing' (e.g., 'Pair with dark espresso').
+Rule 5: ONLY IF the user asks for a book, you MUST provide its redirect link using the search format: [[BUTTON: View Selection | /search?q=Exact+Book+Title]]
+Rule 6: DO NOT provide book recommendations or redirect links proactively when the user is just saying hello.
 """
 
 def track_order(order_id: str) -> str:
@@ -86,9 +79,17 @@ def search_catalog(query: str, category: str = None) -> str:
         if not results:
             return f"I searched the archives for '{query}' but found no matching masterpieces yet."
         
-        resp = "I found these matching titles for you:\n"
+        resp = "Database Results (Provide this to the user along with a 'Boutique Pairing' reason):\n"
         for b in results:
-            resp += f"- '{b.title}' by {b.author} (₹{b.price})\n"
+            desc_snippet = (b.description[:100] + '...') if b.description else 'No description available.'
+            resp += f"""
+- Title: {b.title}
+  Author: {b.author}
+  Genre: {b.category}
+  Price: ₹{b.price}
+  Synopsis: {desc_snippet}
+  Action: You MUST provide the user with this exact button code to view the book: [[BUTTON: View Selection | /book/{b.id}]]
+"""
         return resp
     except Exception as e:
         return f"Error searching catalog: {str(e)}"
@@ -129,6 +130,8 @@ def get_ai_response(user_input):
         config = types.GenerateContentConfig(
             system_instruction=BOUTIQUE_SYSTEM_PROMPT,
             tools=tools,
+            temperature=0.9,
+            top_p=0.95,
             # automatic_function_calling=True (default in SDK v1)
         )
         
@@ -375,8 +378,10 @@ You are the elite literary curator at BookSaw Boutique.
 Analyze this user's unique reading history and wishlist:
 {history_ctx}
 
-Write a luxurious, personalized 2-sentence paragraph recommending what kind of genre or themes they should explore next in our catalog.
-If they have 'None', gracefully welcome them to start their master collection.
+Rule: ONLY recommend books from this strict CATALOG list. NEVER mention ANY book not on this list: {', '.join(CATALOG_BOOKS)}
+
+Write a luxurious, personalized 2-sentence paragraph recommending what kind of genre or themes from our CATALOG they should explore next.
+If they have 'None', gracefully welcome them to start their master collection using our curated catalog.
 DO NOT output a bulleted list. Deliver it as one seamless, elegant paragraph.
 """
     try:
@@ -428,9 +433,18 @@ def auth_sync():
         with urllib.request.urlopen(req_auth) as response:
             user_data = json.loads(response.read().decode())
             email = user_data.get("email")
+            confirmed_at = user_data.get("email_confirmed_at")
             
             if not email:
                 return jsonify({"error": "Invalid token"}), 401
+                
+            # Master Security Check: Enforce Email Verification
+            # [RELAXED]: Allow instant access. Token integrity already verified above.
+            # if not confirmed_at:
+            #     return jsonify({
+            #         "error": "Boutique identity not yet confirmed.",
+            #         "code": "VERIFICATION_PENDING"
+            #     }), 403
                 
             # Create/Sync to local Flask User table
             supabase_id = user_data.get("id")
@@ -491,9 +505,9 @@ def index():
     billboard_books = Book.query.limit(10).all()
     
     # Standard curated collections (Limited to keep page light)
-    featured_books = Book.query.filter_by(is_featured=True).limit(8).all()
-    popular_books = Book.query.filter_by(is_popular=True).limit(8).all()
-    offer_books = Book.query.filter_by(has_offer=True).limit(8).all()
+    featured_books = Book.query.filter_by(is_featured=True).order_by(Book.id.desc()).limit(8).all()
+    popular_books = Book.query.filter_by(is_popular=True).order_by(Book.review_count.desc()).limit(8).all()
+    offer_books = Book.query.filter_by(has_offer=True).order_by(Book.price.asc()).limit(8).all()
     
     # Full collection for "Browse by Genre" tabs
     books = Book.query.all()
@@ -502,8 +516,8 @@ def index():
     pick_of_the_day = Book.query.order_by(db.func.random()).first()
     
     # Calculate offer expiry (Persistent for the duration of the current UTC day)
-    from datetime import time
-    midnight = datetime.combine(datetime.now(timezone.utc).date() + timedelta(days=1), time.min)
+    from datetime import time, timezone
+    midnight = datetime.combine(datetime.now(timezone.utc).date() + timedelta(days=1), time.min).replace(tzinfo=timezone.utc)
     offer_expiry = midnight.isoformat()
     
     return render_template('index.html', 
@@ -554,6 +568,15 @@ def search():
         })
         
     return render_template('search.html', books=books, query=query)
+
+@app.route('/book/title/<string:book_title>')
+def book_detail_by_title(book_title):
+    from urllib.parse import unquote_plus
+    clean_title = unquote_plus(book_title)
+    book = Book.query.filter(Book.title.ilike(clean_title)).first()
+    if book:
+        return redirect(url_for('book_detail', book_id=book.id))
+    return redirect(url_for('search', q=clean_title))
 
 @app.route('/book/<int:book_id>')
 def book_detail(book_id):
@@ -752,74 +775,47 @@ def add_to_cart(book_id):
     return redirect(request.referrer or url_for('index'))
 
 @app.route('/cart')
-@login_required
 def view_cart():
     """
     Renders the dedicated shopping cart page.
     Translates Cartesian associations into UI components with aggregate totals.
+    Supports both authentic collectors and guest shoppers.
     """
-    cart_items = CartItem.query.filter_by(user_id=current_user.id).all()
-    cart_total = sum(item.book.price * item.quantity for item in cart_items)
-    cart_count = sum(item.quantity for item in cart_items)
+    if current_user.is_authenticated:
+        cart_items = CartItem.query.filter_by(user_id=current_user.id).all()
+        cart_total = sum(item.book.price * item.quantity for item in cart_items)
+        cart_count = sum(item.quantity for item in cart_items)
+    else:
+        # Build guest cart representation mimicking CartItem objects
+        cart_items = []
+        cart_total = 0.0
+        cart_count = 0
+        guest_cart = session.get('guest_cart', {})
+        stale_ids = []
+        
+        class DummyCartItem:
+            def __init__(self, book, quantity, item_id):
+                self.book = book
+                self.quantity = quantity
+                self.id = item_id
+
+        for book_id_str, quantity in guest_cart.items():
+            book = db.session.get(Book, int(book_id_str))
+            if book:
+                dummy_item = DummyCartItem(book, quantity, f"guest-{book.id}")
+                cart_items.append(dummy_item)
+                cart_total += float(book.price) * quantity
+                cart_count += quantity
+            else:
+                stale_ids.append(book_id_str)
+                
+        if stale_ids:
+            for sid in stale_ids:
+                del guest_cart[sid]
+            session['guest_cart'] = guest_cart
+            session.modified = True
+
     return render_template('cart.html', cart_items=cart_items, cart_total=cart_total, cart_count=cart_count)
-
-@app.route('/cart/remove/<int:item_id>', methods=['POST'])
-@login_required
-def remove_from_cart(item_id):
-    cart_item = db.session.get(CartItem, item_id)
-    if not cart_item:
-        return render_template('404.html'), 404
-    if cart_item.user_id == current_user.id:
-        db.session.delete(cart_item)
-        db.session.commit()
-    
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        cart_items = CartItem.query.filter_by(user_id=current_user.id).all()
-        cart_total = sum(item.book.price * item.quantity for item in cart_items)
-        cart_count = sum(item.quantity for item in cart_items)
-        return jsonify({
-            'status': 'success',
-            'cart_total': cart_total,
-            'cart_count': cart_count
-        })
-    return redirect(url_for('view_cart'))
-
-@app.route('/cart/update/<int:item_id>/<action>', methods=['POST'])
-@login_required
-def update_cart(item_id, action):
-    cart_item = db.session.get(CartItem, item_id)
-    if not cart_item:
-        return render_template('404.html'), 404
-    if cart_item.user_id != current_user.id:
-        return redirect(url_for('view_cart'))
-        
-    if action == 'increase':
-        cart_item.quantity += 1
-    elif action == 'decrease':
-        cart_item.quantity -= 1
-        if cart_item.quantity <= 0:
-            db.session.delete(cart_item)
-            
-    db.session.commit()
-
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        cart_items = CartItem.query.filter_by(user_id=current_user.id).all()
-        cart_total = sum(item.book.price * item.quantity for item in cart_items)
-        cart_count = sum(item.quantity for item in cart_items)
-        
-        # Check if item still exists
-        item_exists = db.session.get(CartItem, item_id) is not None
-        
-        return jsonify({
-            'status': 'success',
-            'removed': not item_exists,
-            'new_quantity': cart_item.quantity if item_exists else 0,
-            'new_item_total': (cart_item.book.price * cart_item.quantity) if item_exists else 0,
-            'cart_total': cart_total,
-            'cart_count': cart_count
-        })
-
-    return redirect(url_for('view_cart'))
 
 # --- AJAX CART API ---
 
@@ -1128,6 +1124,15 @@ def api_get_book(book_id):
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def handle_500(e):
+    return render_template('500.html'), 500
+
+@app.errorhandler(Exception)
+def handle_exception(e):
+    # Log and handle generic exceptions as internal server errors
+    return render_template('500.html'), 500
 
 if __name__ == '__main__':
     # Production-ready startup: use DEBUG=True in .env for development

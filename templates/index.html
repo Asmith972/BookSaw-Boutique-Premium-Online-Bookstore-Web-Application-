@@ -9,14 +9,24 @@
         #billboard {
             position: relative;
             background: #fdfaf7;
-            height: 650px !important; /* RECALIBRATED FOR BETTER FIT */
-            padding-top: 80px; /* SYNCED WITH HEADER HEIGHT */
-            overflow: hidden !important; /* CLIPPING MASK FOR SLIDER */
+            height: 820px !important; /* MAXIMUM VERTICAL SPACE FOR PREMIUM FEEL */
+            padding-top: 180px; /* GENEROUS CLEARANCE FOR 160PX HEADER */
+            overflow: hidden !important; 
             border-bottom: 1px solid rgba(0,0,0,0.05);
             display: flex;
             align-items: center;
             z-index: 1; /* STAY BEHIND HEADER */
             transition: background 0.5s ease;
+        }
+
+        /* Responsive Billboard Masterpiece */
+        @media (max-width: 1024px) {
+            #billboard {
+                height: auto !important;
+                min-height: 600px;
+                padding-top: 140px;
+                padding-bottom: 60px;
+            }
         }
         
 
@@ -174,15 +184,15 @@
 		<div class="container mx-auto">
 			<div class="row">
 				<div class="col-md-12">
-					<div class="main-slider pattern-overlay" style="position: relative; min-height: 600px;">
+					<div class="main-slider pattern-overlay" style="position: relative; min-height: 580px;">
 						{% for book in billboard_books %}
 						<div class="slider-item">
-                            <div class="slider-centered-container" style="min-height: 600px;">
+                            <div class="slider-centered-container" style="min-height: 580px;">
                                 <div class="flex flex-col md:flex-row items-center justify-between w-full h-full gap-16 md:gap-24 px-4 overflow-hidden">
-                                    <div class="banner-content text-left md:w-3/5 flex flex-col justify-center py-10">
+                                    <div class="banner-content text-left md:w-3/5 flex flex-col justify-center py-6">
                                         <span class="stagger-item text-boutique-gold font-inter font-bold uppercase tracking-[0.4em] text-[9px] md:text-[11px] mb-6 block opacity-70">Featured Collection</span>
                                         <h2 class="stagger-item banner-title font-playfair text-4xl md:text-5xl lg:text-6xl font-bold mb-8 leading-[1.15] text-[#1a1a1a]">{{ book.title }}</h2>
-                                        <div class="stagger-item mb-10 max-w-md font-inter text-gray-400 text-sm md:text-base leading-relaxed line-clamp-3">{{ book.description or "Discover the profound narrative of this curated selection, meticulously chosen for the discerning reader." }}</div>
+                                        <div class="stagger-item mb-10 max-w-md font-inter text-gray-400 text-sm md:text-base leading-relaxed line-clamp-2">{{ book.description or "Discover the profound narrative of this curated selection." }}</div>
                                         <div class="stagger-item btn-wrap">
                                             <a href="{{ url_for('book_detail', book_id=book.id) }}" class="bg-boutique-dark text-white font-inter font-bold uppercase tracking-widest text-[10px] px-10 py-5 rounded-full hover:bg-boutique-gold transition-all duration-500 shadow-xl inline-flex items-center group">
                                                 Explore Masterpiece
@@ -190,7 +200,7 @@
                                             </a>
                                         </div>
                                     </div>
-                                    <div class="banner-image-wrap md:w-2/5 flex justify-center py-10">
+                                    <div class="banner-image-wrap md:w-2/5 flex justify-center py-6">
                                         <a href="{{ url_for('book_detail', book_id=book.id) }}" class="relative block group/image">
                                             <img src="{{ url_for('static', filename=book.image_path) }}" alt="{{ book.title }}" 
                                                  class="banner-image floating-active w-auto h-[350px] md:h-[450px] lg:h-[520px] object-contain premium-shadow transition-all duration-1000">
@@ -244,13 +254,15 @@
                         <div class="flex items-center justify-between mb-6">
                             <div class="flex flex-col">
                                 <span class="text-xl font-inter font-bold text-boutique-dark">₹{{ "%.2f"|format(book.price) }}</span>
+                                {% if book.previous_price %}
                                 <span class="text-xs text-gray-300 line-through">₹{{ "%.2f"|format(book.previous_price) }}</span>
+                                {% endif %}
                             </div>
                             <div class="text-[9px] font-inter text-boutique-gold font-bold bg-boutique-gold/5 px-3 py-1 rounded-full uppercase">
                                 {% if book.previous_price and book.previous_price > book.price %}
                                     -{{ ((book.previous_price - book.price) / book.previous_price * 100)|round|int }}% OFF
                                 {% else %}
-                                    Platinum Offer
+                                    Boutique Choice
                                 {% endif %}
                             </div>
                         </div>
